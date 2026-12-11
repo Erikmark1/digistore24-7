@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>The Night Shift System — browser edition</title>
+<style>
+
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #141A2E; background: #E7E2D6; }
+
+.page {
+  width: 8.5in; height: 11in; background: #F8F4EC; position: relative; overflow: hidden;
+  padding: 0.48in 0.55in 0.42in; page-break-after: always; break-after: page;
+  display: flex; flex-direction: column;
+}
+.page:last-child { page-break-after: auto; break-after: auto; }
+
+/* body stretches so every sheet is filled edge to edge */
+.pbody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.pbody > table:last-child { flex: 1 1 auto; height: 100%; }
+.notes-fill { flex: 1 1 auto; min-height: 0; margin-top:16pt;
+  background-image: repeating-linear-gradient(to bottom, #F8F4EC 0 15.2pt, #E6E1D2 15.2pt 15.9pt); }
+
+/* running header */
+.ph { display:flex; justify-content:space-between; align-items:baseline;
+      font-size:6.6pt; letter-spacing:0.16em; text-transform:uppercase; color:#8A8878;
+      border-bottom:0.5pt solid #D9D2C1; padding-bottom:5pt; margin-bottom:14pt; }
+.pn { position:absolute; bottom:0.3in; left:0.55in; right:0.55in; display:flex;
+      justify-content:space-between; font-size:6.4pt; letter-spacing:0.14em; color:#A29E8C; }
+
+h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size:30pt;
+     letter-spacing:-0.01em; margin:0 0 6pt; line-height:1.02; }
+h2 { font-family: Georgia, serif; font-weight:normal; font-size:17pt; margin:0 0 4pt; line-height:1.1; }
+h3 { font-size:8pt; letter-spacing:0.16em; text-transform:uppercase; color:#B4883B;
+     margin:0 0 6pt; font-weight:600; }
+.kicker { font-size:7pt; letter-spacing:0.22em; text-transform:uppercase; color:#B4883B; margin-bottom:10pt; }
+.lede { font-size:9.4pt; line-height:1.55; color:#3A4059; max-width:5.6in; }
+.small { font-size:7.6pt; color:#6E7186; line-height:1.5; }
+.tiny { font-size:6.8pt; color:#8A8878; letter-spacing:0.04em; }
+
+.rule { height:2pt; background:#141A2E; width:34pt; margin:12pt 0; }
+
+/* generic grid */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10pt; }
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8pt; }
+.card { border:0.6pt solid #D9D2C1; background:#FBF8F1; padding:10pt 11pt; }
+.card.dark { background:#141A2E; border-color:#141A2E; color:#F8F4EC; }
+.card.dark .small, .card.dark .tiny { color:#B9B6C6; }
+.card h4 { font-family:Georgia, serif; font-weight:normal; font-size:11pt; margin:0 0 4pt; }
+.card .num { font-family:Georgia, serif; font-size:22pt; color:#B4883B; line-height:1; }
+
+/* fields */
+.fld { border-bottom:0.6pt solid #C9C3B2; height:15pt; }
+.fld.lg { height:24pt; }
+.frow { display:flex; gap:10pt; margin-bottom:8pt; }
+.frow > div { flex:1; }
+.flabel { font-size:6.4pt; letter-spacing:0.12em; text-transform:uppercase; color:#8A8878; margin-bottom:2pt; }
+
+/* checklist */
+.chk { display:flex; gap:7pt; align-items:flex-start; font-size:8.6pt; line-height:1.45;
+       padding:3.5pt 0; border-bottom:0.4pt dotted #D9D2C1; }
+.box { width:8.5pt; height:8.5pt; border:0.7pt solid #9A9482; flex:0 0 auto; margin-top:2pt; }
+
+/* tables */
+table { width:100%; border-collapse:collapse; table-layout:fixed; }
+table.rota td { height:0.225in; padding:2pt 5pt; font-size:7.2pt; }
+table.sleep td { height:0.232in; padding:1.6pt 4pt; font-size:6.9pt; }
+table.sleep th { font-size:5.9pt; padding:3pt 4pt; }
+table.pay td { height:0.44in; }
+table.ce td { height:0.40in; }
+table.pto td { height:0.38in; }
+table.hours.mid td { height:0.42in; }
+table.caff td { height:0.40in; }
+th { font-size:6.4pt; letter-spacing:0.12em; text-transform:uppercase; color:#6E7186;
+     text-align:left; font-weight:600; padding:4pt 5pt; border-bottom:1pt solid #141A2E; }
+td { border-bottom:0.5pt solid #DFD9C9; box-shadow: inset 0 -0.55pt 0 0 #DFD9C9; font-size:8pt; padding:3.5pt 5pt; vertical-align:top; }
+table.hours td { height:0.345in; }
+table.hours.tall td { height:0.455in; }
+table.hours td.t { font-family:Consolas,"Courier New",monospace; font-size:7.6pt; color:#6E7186; width:0.5in; }
+table.hours tr.med td { background:#F3EBD8; }
+table.hours tr.med td.t { color:#141A2E; font-weight:700; }
+table.hours th + th, table.hours td + td { border-left:0.4pt solid #EEE8DA; }
+table.compact th, table.compact td { padding:2pt 4pt; font-size:7.2pt; }
+table.compact td { height:0.30in; }
+/* the 30/31-row trackers must win over the generic compact height or they run off the sheet */
+table.compact.sleep td { height:0.232in; }
+table.compact.rota td { height:0.225in; }
+
+.legend { display:flex; gap:14pt; font-size:7pt; color:#6E7186; margin-top:6pt; }
+.dot { display:inline-block; width:7pt; height:7pt; margin-right:4pt; vertical-align:-0.5pt; }
+
+/* cover */
+.cover { background:#141A2E; color:#F8F4EC; padding:0.7in 0.75in; }
+.cover .stars { position:absolute; inset:0; opacity:0.55;
+  background-image:
+    radial-gradient(1.1pt 1.1pt at 16% 18%, rgba(255,255,255,0.55), transparent 60%),
+    radial-gradient(0.9pt 0.9pt at 71% 12%, rgba(255,255,255,0.38), transparent 60%),
+    radial-gradient(1.0pt 1.0pt at 44% 30%, rgba(255,255,255,0.30), transparent 60%),
+    radial-gradient(1.2pt 1.2pt at 88% 38%, rgba(255,255,255,0.45), transparent 60%),
+    radial-gradient(0.8pt 0.8pt at 28% 55%, rgba(255,255,255,0.25), transparent 60%),
+    radial-gradient(1.0pt 1.0pt at 62% 62%, rgba(255,255,255,0.22), transparent 60%),
+    radial-gradient(0.9pt 0.9pt at 12% 78%, rgba(255,255,255,0.20), transparent 60%),
+    radial-gradient(1.1pt 1.1pt at 82% 82%, rgba(255,255,255,0.18), transparent 60%); }
+.cover .ring { position:absolute; right:-2.45in; bottom:-2.95in; width:6.9in; height:6.9in;
+  border-radius:50%; border:0.9pt solid rgba(201,162,39,0.42); }
+.cover .ring.r2 { right:-1.75in; bottom:-2.25in; width:5.0in; height:5.0in;
+  border:0.6pt solid rgba(201,162,39,0.16); }
+.cover .inner { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; }
+.cover .kicker { color:#C9A227; }
+.cover h1 { font-size:46pt; line-height:0.98; margin:0; }
+.cover .sub { font-family:Georgia, serif; font-size:14pt; color:#C9C6D6; margin-top:14pt; font-style:italic; }
+.cover .meta { margin-top:auto; font-size:7pt; letter-spacing:0.18em; text-transform:uppercase; color:#9C99B0; }
+.cover .time { font-family:Consolas,"Courier New",monospace; font-size:9pt; letter-spacing:0.3em; color:#C9A227; }
+
+/* timeline */
+.tl { position:relative; margin-top:8pt; }
+.tl .row { display:flex; gap:12pt; padding:5pt 0; border-bottom:0.4pt solid #E4DFD0; }
+.tl .tm { font-family:Consolas,monospace; font-size:8pt; width:0.55in; color:#141A2E; flex:0 0 auto; }
+.tl .lbl { font-size:8.4pt; }
+.tl .row.hot .tm { color:#B4883B; font-weight:700; }
+
+
+/* ---------------- app shell ---------------- */
+html, body { height: 100%; }
+body.app {
+  margin: 0; background: #0F1424; color: #F8F4EC;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+}
+.bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 8px 12px; background: #141A2E; border-bottom: 1px solid #2A3050;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.35); position: relative; z-index: 30;
+}
+.bar .brand { display: flex; align-items: baseline; gap: 8px; margin-right: auto; min-width: 0; }
+.bar .brand b { font-family: Georgia, serif; font-weight: normal; font-size: 15px; letter-spacing: 0.01em; white-space: nowrap; }
+.bar .brand span { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #C9A227; white-space: nowrap; }
+.bar button {
+  font: inherit; font-size: 13px; line-height: 1; color: #DCD9E8; background: transparent;
+  border: 1px solid #3A4166; border-radius: 7px; padding: 8px 10px; cursor: pointer;
+}
+.bar button:hover { border-color: #C9A227; color: #fff; }
+.bar button:focus-visible { outline: 2px solid #C9A227; outline-offset: 1px; }
+.bar button[disabled] { opacity: 0.35; cursor: default; }
+.bar button.primary { background: #C9A227; border-color: #C9A227; color: #141A2E; font-weight: 600; }
+.bar .nav { display: flex; align-items: center; gap: 6px; }
+.bar .nav button { padding: 8px 11px; font-size: 15px; }
+.bar select {
+  font: inherit; font-size: 12px; color: #DCD9E8; background: #1B2240;
+  border: 1px solid #3A4166; border-radius: 7px; padding: 7px 8px; max-width: 42vw;
+}
+.bar .right { display: flex; align-items: center; gap: 6px; }
+.bar .saved { font-size: 11px; color: #8E8B9E; min-width: 52px; text-align: right; }
+.bar .saved.on { color: #8FBF8B; }
+
+#stage {
+  flex: 1 1 auto; overflow: auto; padding: 20px 16px 28px;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet {
+  margin: 0 auto; position: relative; background: #F8F4EC;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.5); overflow: hidden;
+}
+body.app .page { display: none; color: #141A2E; }
+body.app .page.active { display: flex; transform-origin: top left; }
+
+.foot {
+  flex: 0 0 auto; padding: 7px 14px; font-size: 11px; color: #7B7890;
+  background: #0C1120; border-top: 1px solid #232A47; text-align: center;
+}
+.foot a { color: #C9A227; text-decoration: none; }
+.foot a:hover { text-decoration: underline; }
+
+/* ---------------- fillable controls ---------------- */
+body.app .ifld {
+  display: block; width: 100%; height: 15pt; margin: 0;
+  border: 0; border-bottom: 0.6pt solid #C9C3B2; border-radius: 0;
+  background: transparent; color: #141A2E; font-family: inherit; font-size: 8.6pt;
+  padding: 0 1pt 1pt; outline: none;
+}
+body.app .ifld.lg { height: 24pt; font-size: 9pt; }
+body.app .ifld:hover { border-bottom-color: #B4883B; }
+body.app .ifld:focus { border-bottom-color: #B4883B; background: rgba(201,162,39,0.07); }
+
+body.app .ibox {
+  appearance: none; -webkit-appearance: none; margin: 2pt 0 0; padding: 0;
+  width: 8.5pt; height: 8.5pt; background: #FBF8F1;
+  border: 0.7pt solid #9A9482; border-radius: 1.5pt; cursor: pointer;
+  flex: 0 0 auto; display: inline-block;
+}
+body.app .ibox:checked {
+  background-color: #141A2E; border-color: #141A2E;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.7 5.3l2.1 2.1 4.6-4.9' fill='none' stroke='%23F8F4EC' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-size: 100% 100%; background-repeat: no-repeat;
+}
+body.app .ibox:focus-visible { outline: 2px solid #B4883B; outline-offset: 1px; }
+
+/* inputs are absolutely positioned so they never change the row heights of the printed table */
+body.app td.ic { position: relative; padding: 0; }
+body.app td.ic > input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  border: 0; border-radius: 0; background: transparent;
+  font-family: inherit; font-size: 8pt; color: #141A2E; padding: 0 5pt; outline: none;
+}
+body.app td.ic:focus-within { background: rgba(201,162,39,0.13); }
+body.app table.compact td.ic > input { font-size: 7.2pt; padding: 0 4pt; }
+body.app table.sleep td.ic > input { font-size: 6.9pt; padding: 0 4pt; }
+
+body.app textarea.notes-fill {
+  display: block; width: 100%; border: 0; border-radius: 0; resize: none;
+  background-color: transparent; background-attachment: local;
+  color: #141A2E; font-family: inherit; font-size: 9pt; line-height: 15.9pt;
+  padding: 0; outline: none; overflow: auto;
+}
+body.app textarea.notes-fill:focus { background-color: rgba(201,162,39,0.05); }
+
+/* keep typed values readable when a field is filled but not focused */
+body.app .ifld::placeholder, body.app td.ic > input::placeholder { color: #B9B3A2; }
+
+/* calculated cells (gross, total, difference) */
+body.app .calc { background: rgba(201, 162, 39, 0.10); cursor: default; }
+body.app .calc:focus { background: rgba(201, 162, 39, 0.16); }
+.calc-note { font-size: 6.8pt; line-height: 1.45; color: #6E7186; margin-top: 6pt; max-width: 6.6in; }
+
+.hintbar {
+  flex: 0 0 auto; padding: 7px 14px; font-size: 11.5px; line-height: 1.4;
+  color: #E4D199; background: #1B2240; border-bottom: 1px solid #2A3050; text-align: center;
+}
+.hintbar[hidden] { display: none; }
+
+/* ---------------- print: all pages, native size ---------------- */
+@media print {
+  @page { size: 8.5in 11in; margin: 0; }
+  body.app { display: block; height: auto; background: #fff; }
+  .bar, .hintbar, .foot { display: none !important; }
+  #stage { display: block; padding: 0; overflow: visible; }
+  body.app .sheet {
+    display: block !important; width: auto !important; height: auto !important;
+    box-shadow: none; overflow: visible;
+  }
+  body.app .page { display: flex !important; transform: none !important; }
+  body.app .page { page-break-after: always; break-after: page; }
+  body.app .page:last-child { page-break-after: auto; break-after: auto; }
+  body.app .ifld, body.app td.ic > input, body.app textarea.notes-fill {
+    background-color: transparent !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  body.app .ibox { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.app textarea.notes-fill { overflow: hidden; }
+  .no-print { display: none !important; }
+}
+
+</style>
+</head>
+<body class="app">
+<div class="bar">
+  <div class="brand"><b>The Night Shift System</b><span>browser edition</span></div>
+  <div class="nav">
+    <button id="prev" aria-label="Previous page">&#8249;</button>
+    <select id="jump" aria-label="Jump to page"></select>
+    <button id="next" aria-label="Next page">&#8250;</button>
+  </div>
+  <div class="right">
+    <button id="zoomout" aria-label="Zoom out">&#8722;</button>
+    <button id="fit">Fit</button>
+    <button id="zoomin" aria-label="Zoom in">+</button>
+    <span class="saved" id="saved">Saved</span>
+    <button id="print" class="primary">Save as PDF</button>
+    <button id="clear" title="Clear all typed data">Clear</button>
+  </div>
+</div>
+<div id="payhint" class="hintbar" hidden>
+  Gross = hours × base rate × (1 + diff %) + extra · the total adds up as you type · type over a Gross to override it for that row
+</div>
+<main id="stage"><div id="doc">
+<div class="page cover">
+  <div class="stars"></div>
+  <div class="ring"></div>
+  <div class="ring r2"></div>
+  <div class="inner">
+    <div class="kicker">For nurses who work nights</div>
+    <h1>The Night<br>Shift<br>System</h1>
+    <div class="sub">A 12-hour planner built around 1900&#8211;0700</div>
+    <div style="margin-top:26pt;max-width:3.7in" class="small">
+      Shift blocks, not weeks. Recovery days that stay empty.
+      A brain sheet that knows the med pass is at 0100.
+    </div>
+    <div style="margin-top:30pt;max-width:3.9in;font-size:6.6pt;letter-spacing:0.18em;
+                text-transform:uppercase;color:#C9A227;line-height:2">
+      Shift blocks &nbsp;·&nbsp; Night brain sheet &nbsp;·&nbsp; Sleep protocol<br>
+      Caffeine cutoff &nbsp;·&nbsp; Pay tracker &nbsp;·&nbsp; CE log
+    </div>
+    <div class="meta">
+      <div style="margin-bottom:6pt" class="time">1900 &nbsp;&#8594;&nbsp; 0700</div>
+      <div>Undated &nbsp;·&nbsp; Print or iPad &nbsp;·&nbsp; 25 pages</div>
+    </div>
+  </div>
+</div>
+<div class="page" id="02">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>HOW TO USE</span></div>
+  <div class="pbody">
+<div class="kicker">Start here</div>
+<h1>Plan in blocks,<br>not weeks.</h1>
+<p class="lede">A normal planner assumes you wake up, do a morning routine, and go to bed at night.
+You don't. Your week is a run of shifts with recovery days bolted on the end &#8212; and the recovery
+day is the one that quietly ruins the next run.</p>
+<div class="rule"></div>
+<div class="g2">
+  <div class="card"><div class="num">01</div><h4>Shift run</h4>
+    <div class="small">The consecutive shifts. Plan only the essentials: meals ready, bag packed, laundry done.
+    Promise nothing else to anyone.</div></div>
+  <div class="card"><div class="num">02</div><h4>Recovery day</h4>
+    <div class="small">The day after nights. It looks free on a calendar, so it fills with errands.
+    Treat it as its own day type: sleep, one meal, one walk, zero appointments.</div></div>
+  <div class="card"><div class="num">03</div><h4>True day off</h4>
+    <div class="small">Actually free. Book the appointment, see the person, do the thing.
+    This is where your real life goes.</div></div>
+  <div class="card"><div class="num">04</div><h4>Changeover</h4>
+    <div class="small">Nights back to days. The hardest 36 hours of the rotation, and the exact moment
+    you are least able to decide well. Write the plan in advance.</div></div>
+</div>
+<div style="margin-top:16pt" class="card dark">
+  <h4 style="color:#F8F4EC">Three rules this planner follows</h4>
+  <div class="small">
+  <b>1. Night-first.</b> The first hour of the page is 1900. There is no &ldquo;morning routine&rdquo; box, because
+  morning is not a stable category in your life.<br>
+  <b>2. Genuinely undated.</b> No pre-printed weekdays. A Tuesday shift and a Saturday shift use the same page,
+  so a missed day never becomes a blank accusation.<br>
+  <b>3. The shift is the unit.</b> A 12-hour night is a complete cycle &#8212; pre-shift, med passes, charting,
+  handoff &#8212; not half a day.
+  </div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>02</span></div>
+</div>
+<div class="page" id="03">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>BLOCK 01 · SHIFT RUN</span></div>
+  <div class="pbody">
+<div class="kicker">Block 01</div>
+<h1>The shift run</h1>
+<p class="small" style="max-width:5.4in">Three in a row is not three separate days. It is one operation.
+Fill this in once, before the run starts, so you stop making decisions at 0600 on no sleep.</p>
+<div class="g3" style="margin-top:12pt">
+  <div class="card" style="min-height:2.6in">
+    <h3 style="color:#8A8878">Night 1</h3>
+    <div class="flabel">Date</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Sleep window</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Meals packed</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Bag packed?</div><div class="fld"></div>
+  </div>
+  <div class="card" style="min-height:2.6in">
+    <h3 style="color:#8A8878">Night 2</h3>
+    <div class="flabel">Date</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Sleep window</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Meals packed</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Bag packed?</div><div class="fld"></div>
+  </div>
+  <div class="card" style="min-height:2.6in">
+    <h3 style="color:#8A8878">Night 3</h3>
+    <div class="flabel">Date</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Sleep window</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Meals packed</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Bag packed?</div><div class="fld"></div>
+  </div>
+</div>
+<div class="frow" style="margin-top:14pt">
+  <div><div class="flabel">Top 3 priorities for this run</div><div class="fld lg"></div><div class="fld lg" style="margin-top:6pt"></div><div class="fld lg" style="margin-top:6pt"></div></div>
+</div>
+<div class="card" style="margin-top:12pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Between shifts in a run:</b> eat, sleep, nothing else promised.
+  No appointments, no favours, no &ldquo;quick&rdquo; errands. Anything that needs a sharp mind waits for the recovery day.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>03</span></div>
+</div>
+<div class="page" id="04">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>1900 · PRE-SHIFT</span></div>
+  <div class="pbody">
+<div class="kicker">1900 · Pre-shift</div>
+<h1>Set up the shift<br>before it starts.</h1>
+<div class="g2" style="margin-top:4pt">
+  <div>
+    <div class="flabel">Date</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:9pt">Unit / floor</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:9pt">Shift</div><div class="fld"></div>
+  </div>
+  <div>
+    <div class="flabel">Energy right now (1&#8211;5)</div>
+    <div style="display:flex;gap:6pt;margin-top:4pt">
+      <span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span>
+    </div>
+    <div class="flabel" style="margin-top:14pt">Slept in the last 24h</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:9pt">Last caffeine</div><div class="fld"></div>
+  </div>
+</div>
+<h3 style="margin-top:16pt">Before you leave the house</h3>
+<div style="columns:2;column-gap:18pt"><div class="chk"><span class="box"></span><span>Uniform clean, badge, pens, scissors</span></div><div class="chk"><span class="box"></span><span>Two meals + snacks packed (not one)</span></div><div class="chk"><span class="box"></span><span>1.5&#8211;2 L water filled</span></div><div class="chk"><span class="box"></span><span>Caffeine plan written down (cutoff time)</span></div><div class="chk"><span class="box"></span><span>Phone charger, headphones</span></div><div class="chk"><span class="box"></span><span>Commute checked &#8212; leave 10 min early</span></div></div>
+<h3 style="margin-top:14pt">First hour on shift</h3>
+<div style="columns:2;column-gap:18pt"><div class="chk"><span class="box"></span><span>Read the handoff before you touch the med room</span></div><div class="chk"><span class="box"></span><span>Walk the assignment: eyes on every patient</span></div><div class="chk"><span class="box"></span><span>Confirm allergies, code status, isolation for each</span></div><div class="chk"><span class="box"></span><span>Check what is due in the 2100 med pass</span></div><div class="chk"><span class="box"></span><span>Find the charge nurse and the break nurse</span></div><div class="chk"><span class="box"></span><span>Know who to call at 0300 when something goes wrong</span></div></div>
+<div class="frow" style="margin-top:14pt">
+  <div><div class="flabel">One thing that would make tonight go well</div><div class="fld lg"></div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>04</span></div>
+</div>
+<div class="page" id="05">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>1900 — 0700 · BRAIN SHEET</span></div>
+  <div class="pbody">
+<div class="frow" style="margin-bottom:8pt">
+  <div style="flex:0.9"><div class="flabel">Date</div><div class="fld"></div></div>
+  <div style="flex:1.2"><div class="flabel">Unit</div><div class="fld"></div></div>
+  <div style="flex:1"><div class="flabel">Charge</div><div class="fld"></div></div>
+  <div style="flex:1"><div class="flabel">Break RN</div><div class="fld"></div></div>
+  <div style="flex:0.8"><div class="flabel">Code cart</div><div class="fld"></div></div>
+</div>
+<table class="compact" style="margin-bottom:6pt">
+  <tr><th style="width:14%">Room</th><th style="width:20%">Pt (initials)</th><th style="width:10%">Age</th>
+      <th style="width:26%">Dx</th><th style="width:18%">Allergies</th><th style="width:12%">Code</th></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<table class="hours tall">
+  <tr><th style="width:0.5in">Time</th><th style="width:22%">Unit / tasks</th>
+      <th>Pt 1</th><th>Pt 2</th><th>Pt 3</th><th>Pt 4</th></tr>
+<tr><td class="t">1900</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2000</td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">2100</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2200</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2300</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0000</td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">0100</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0200</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0300</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0400</td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">0500</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0600</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0700</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="legend">
+  <span><span class="dot" style="background:#E8D9B0"></span>Med pass 2100 / 0100 / 0500</span>
+  <span>Labs before 0500</span>
+  <span>Handoff 0645</span>
+</div>
+<div class="g3" style="margin-top:12pt">
+  <div class="card"><h3 style="color:#8A8878">Watch list</h3>
+    <div class="fld"></div><div class="fld" style="margin-top:7pt"></div></div>
+  <div class="card"><h3 style="color:#8A8878">Due before 0700</h3>
+    <div class="fld"></div><div class="fld" style="margin-top:7pt"></div></div>
+  <div class="card"><h3 style="color:#8A8878">Who to call at 0300</h3>
+    <div class="fld"></div><div class="fld" style="margin-top:7pt"></div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>05</span></div>
+</div>
+<div class="page" id="06">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>1900 — 0700 · 6 PATIENTS</span></div>
+  <div class="pbody">
+<div class="frow" style="margin-bottom:8pt">
+  <div style="flex:1"><div class="flabel">Date</div><div class="fld"></div></div>
+  <div style="flex:1.3"><div class="flabel">Unit</div><div class="fld"></div></div>
+  <div style="flex:1"><div class="flabel">Assignment</div><div class="fld"></div></div>
+  <div style="flex:1"><div class="flabel">Break cover</div><div class="fld"></div></div>
+</div>
+<table class="hours mid">
+  <tr><th style="width:0.5in">Time</th><th>Pt 1</th><th>Pt 2</th><th>Pt 3</th><th>Pt 4</th><th>Pt 5</th><th>Pt 6</th></tr>
+<tr><td class="t">1900</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">2100</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2200</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">2300</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">0100</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0200</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0300</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0400</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class="med"><td class="t">0500</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0600</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="t">0700</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="g2" style="margin-top:8pt">
+  <div class="card"><h3 style="color:#8A8878">Watch list</h3>
+    <div class="small">Who can go sideways tonight? Write the reason, the threshold, and who you call.</div>
+    <div class="fld" style="margin-top:6pt"></div><div class="fld" style="margin-top:6pt"></div></div>
+  <div class="card"><h3 style="color:#8A8878">Due before 0700</h3>
+    <div class="fld" style="margin-top:6pt"></div><div class="fld" style="margin-top:6pt"></div><div class="fld" style="margin-top:6pt"></div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>06</span></div>
+</div>
+<div class="page" id="07">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>THE NIGHT, HOUR BY HOUR</span></div>
+  <div class="pbody">
+<div class="kicker">The night, hour by hour</div>
+<h1>Know where<br>you are.</h1>
+<p class="small" style="max-width:5.4in">Most nights fail in the gaps, not the emergencies.
+This is the shape of a 1900&#8211;0700 shift, with the two hours that decide whether you leave on time.</p>
+<div class="tl" style="margin-top:12pt">
+  <div class="row"><div class="tm">1900</div><div class="lbl"><b>Handoff.</b> Read before you touch the med room. Walk the assignment.</div></div>
+  <div class="row"><div class="tm">1930</div><div class="lbl">First assessments. Eyes on every patient, confirm lines, alarms, allergies.</div></div>
+  <div class="row hot"><div class="tm">2100</div><div class="lbl"><b>Med pass 1.</b> The one that sets the tone. Run it early, not late.</div></div>
+  <div class="row"><div class="tm">2300</div><div class="lbl">Charting batch. Clear the 1900&#8211;2300 documentation while it is still true.</div></div>
+  <div class="row hot"><div class="tm">0100</div><div class="lbl"><b>Med pass 2.</b> Pair it with your 0000 vitals and a real break if you can get one.</div></div>
+  <div class="row"><div class="tm">0300</div><div class="lbl">Labs and morning draw prep. Check what is ordered before 0500.</div></div>
+  <div class="row hot"><div class="tm">0500</div><div class="lbl"><b>Med pass 3.</b> Also the hour your body wants to quit. Water, protein, five minutes upright.</div></div>
+  <div class="row"><div class="tm">0630</div><div class="lbl"><b>Charting close-out.</b> Never chart at 0700 what you can chart at 0630.</div></div>
+  <div class="row"><div class="tm">0645</div><div class="lbl"><b>Handoff.</b> SBAR, out loud, in order. Then leave.</div></div>
+  <div class="row"><div class="tm">0700</div><div class="lbl">Out. Do not start errands on the way home.</div></div>
+</div>
+<div class="card" style="margin-top:14pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>The two hours that decide your morning:</b> 0630 and 0700. If charting is still open at 0700,
+  you lose the first hour of your sleep window &#8212; and the whole run pays for it.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>07</span></div>
+</div>
+<div class="page" id="08">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>0645 · HANDOFF</span></div>
+  <div class="pbody">
+<div class="kicker">0645</div>
+<h1>Handoff that<br>takes 6 minutes.</h1>
+<div class="g2" style="margin-top:6pt">
+  <div class="card">
+    <h3 style="color:#8A8878">Patient 1</h3>
+    <div class="flabel">Room / initials</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Situation</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Background</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Assessment</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Recommendation</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Watch for</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Next 24 hours</div><div class="fld"></div>
+  </div>
+  <div class="card">
+    <h3 style="color:#8A8878">Patient 2</h3>
+    <div class="flabel">Room / initials</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Situation</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Background</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Assessment</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Recommendation</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Watch for</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:7pt">Next 24 hours</div><div class="fld"></div>
+  </div>
+</div>
+<h3 style="margin-top:14pt">Unit-wide flags</h3>
+<div style="columns:2;column-gap:18pt"><div class="chk"><span class="box"></span><span>Pending results / callbacks</span></div><div class="chk"><span class="box"></span><span>Family concerns raised tonight</span></div><div class="chk"><span class="box"></span><span>Falls risk / confused patients / bed alarms</span></div><div class="chk"><span class="box"></span><span>Lines, drains, and who needs them re-checked</span></div><div class="chk"><span class="box"></span><span>Equipment that is not working</span></div><div class="chk"><span class="box"></span><span>Anything the day team must know first</span></div></div>
+<div class="card" style="margin-top:10pt;background:#141A2E;border-color:#141A2E;color:#F8F4EC">
+  <div class="small" style="color:#C9C6D6"><b style="color:#F8F4EC">One rule:</b> if it is not in the chart and not said out loud,
+  it did not happen. Handoff is not a summary &#8212; it is the transfer of risk.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>08</span></div>
+</div>
+<div class="page" id="09">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>0700 · DAY SLEEP</span></div>
+  <div class="pbody">
+<div class="kicker">0700 · After the shift</div>
+<h1>Day sleep is<br>a protocol.</h1>
+<p class="small" style="max-width:5.4in">You cannot &ldquo;just sleep&rdquo; at 0800 in a bright room with a phone on the pillow.
+Treat the sleep window like a clinical intervention &#8212; because your next shift depends on it.</p>
+<div class="g3" style="margin-top:14pt">
+  <div class="card"><div class="flabel">In bed by</div><div class="fld lg"></div></div>
+  <div class="card"><div class="flabel">Target wake</div><div class="fld lg"></div></div>
+  <div class="card"><div class="flabel">Hours protected</div><div class="fld lg"></div></div>
+</div>
+<h3 style="margin-top:16pt">Close the loop</h3>
+<div style="columns:2;column-gap:18pt"><div class="chk"><span class="box"></span><span>Blackout: curtains closed, eye mask on</span></div><div class="chk"><span class="box"></span><span>Phone on silent, face down, outside the bed</span></div><div class="chk"><span class="box"></span><span>Room cold (16&#8211;19&deg;C / 61&#8211;66&deg;F)</span></div><div class="chk"><span class="box"></span><span>White noise or earplugs</span></div><div class="chk"><span class="box"></span><span>Sign on the door / do-not-disturb on</span></div><div class="chk"><span class="box"></span><span>No screens for 20 minutes before bed</span></div><div class="chk"><span class="box"></span><span>Last caffeine already logged (see next page)</span></div><div class="chk"><span class="box"></span><span>Water by the bed for when you wake</span></div></div>
+<div class="card" style="margin-top:14pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Protect seven hours.</b> Not because it is ideal &#8212; because below that, the next shift's
+  error rate climbs and the run gets harder every night. A short sleep is a decision you make once, not a habit.</div>
+</div>
+<div class="frow" style="margin-top:12pt">
+  <div><div class="flabel">What actually woke me / what I'll change tomorrow</div><div class="fld"></div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>09</span></div>
+</div>
+<div class="page" id="10">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>CAFFEINE CUTOFF</span></div>
+  <div class="pbody">
+<div class="kicker">The one number that matters</div>
+<h1>Caffeine cutoff.</h1>
+<p class="small" style="max-width:5.4in">Caffeine has a half-life of about five hours. A 0300 coffee is still a quarter
+in your system at 1300 &#8212; right when you are trying to sleep. Log the last one, every shift.</p>
+<table class="compact caff" style="margin-top:14pt">
+  <tr><th>Day</th><th>Last caffeine</th><th>Target sleep</th><th>Gap (h)</th><th>Fell asleep &lt;30 min?</th><th>Notes</th></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="g2" style="margin-top:14pt">
+  <div class="card"><h4>The 5-hour rule</h4>
+    <div class="small">Minimum gap between your last coffee, tea, energy drink or pre-workout and the time you
+    actually want to be asleep. If the gap is under 5 hours, switch to water or decaf.</div></div>
+  <div class="card"><h4>Better 0300 options</h4>
+    <div class="small">Cold water, protein, a five-minute walk, bright light, cold air on your face.
+    Caffeine at 0300 buys 40 minutes now and costs you two hours of sleep later.</div></div>
+</div>
+<div class="card" style="margin-top:14pt;background:#141A2E;border-color:#141A2E;color:#F8F4EC">
+  <h4 style="color:#F8F4EC">Tonight's cutoff</h4>
+  <div class="frow" style="margin-bottom:0">
+    <div><div class="flabel" style="color:#9C99B0">Last caffeine at</div><div class="fld" style="border-color:#4A5068"></div></div>
+    <div><div class="flabel" style="color:#9C99B0">I want to be asleep by</div><div class="fld" style="border-color:#4A5068"></div></div>
+    <div><div class="flabel" style="color:#9C99B0">Swap for</div><div class="fld" style="border-color:#4A5068"></div></div>
+  </div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>10</span></div>
+</div>
+<div class="page" id="11">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>0700 — 0900 · DECOMPRESSION</span></div>
+  <div class="pbody">
+<div class="kicker">0700 &#8211; 0900</div>
+<h1>Get out of<br>work mode.</h1>
+<p class="small" style="max-width:5.4in">The gap between the unit and your bed is where the shift follows you home.
+Give it 20 minutes, on purpose, before you lie down.</p>
+<div class="g3" style="margin-top:16pt">
+  <div class="card" style="min-height:2.1in"><div class="num">01</div><h4>Body</h4>
+    <div class="small">Shower. Change out of scrubs. Eat something real, even if it is small.
+    Do not get into bed in work clothes.</div></div>
+  <div class="card" style="min-height:2.1in"><div class="num">02</div><h4>Brain</h4>
+    <div class="small">Empty the shift onto paper. Everything you are still carrying goes here, not into your sleep.</div></div>
+  <div class="card" style="min-height:2.1in"><div class="num">03</div><h4>Bed</h4>
+    <div class="small">Phone away, blackout, sleep window starts. The shift is over. It is not yours to rehearse.</div></div>
+</div>
+<h3 style="margin-top:14pt">Brain dump &#8212; leave it on the page</h3>
+<div class="card" style="height:2.5in;background:#FBF8F1"></div>
+<div class="card" style="margin-top:10pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Do not start errands at 0800.</b> The grocery store at 0900 on no sleep is how a run falls apart.
+  Everything can wait until the recovery day.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>11</span></div>
+</div>
+<div class="page" id="12">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>BLOCK 02 · RECOVERY</span></div>
+  <div class="pbody">
+<div class="kicker">Block 02</div>
+<h1>Recovery day<br>is a day type.</h1>
+<p class="lede">It shows up as a day off, so it fills with errands, appointments and favours &#8212; and then the next run
+starts tired. Mark it as its own kind of day, and defend it.</p>
+<div class="rule"></div>
+<div class="g2">
+  <div class="card"><h3 style="color:#8A8878">Do</h3>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>Sleep until your body wakes you</span></div><div class="chk"><span class="box"></span><span>One real meal, sitting down</span></div><div class="chk"><span class="box"></span><span>One short walk outside, daylight</span></div><div class="chk"><span class="box"></span><span>One small reset: laundry, dishes, bag</span></div><div class="chk"><span class="box"></span><span>Nothing with a deadline</span></div></div></div>
+  <div class="card"><h3 style="color:#8A8878">Don't</h3>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>Book appointments</span></div><div class="chk"><span class="box"></span><span>Say yes to favours</span></div><div class="chk"><span class="box"></span><span>Do a full grocery run</span></div><div class="chk"><span class="box"></span><span>Start a project</span></div><div class="chk"><span class="box"></span><span>Try to &ldquo;catch up&rdquo; on everything</span></div></div></div>
+</div>
+<div class="frow" style="margin-top:14pt">
+  <div><div class="flabel">Date</div><div class="fld"></div></div>
+  <div style="flex:2"><div class="flabel">The one thing I will do</div><div class="fld"></div></div>
+</div>
+<div class="frow" style="margin-top:8pt">
+  <div><div class="flabel">Woke at</div><div class="fld"></div></div>
+  <div><div class="flabel">Slept (h)</div><div class="fld"></div></div>
+  <div style="flex:2"><div class="flabel">Energy at the end of the day (1&#8211;5)</div><div class="fld"></div></div>
+</div>
+<h3 style="margin-top:16pt">What I am not doing today</h3>
+<div class="card" style="height:1.9in;background:#FBF8F1"></div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>12</span></div>
+</div>
+<div class="page" id="13">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>BLOCK 03 · TRUE DAY OFF</span></div>
+  <div class="pbody">
+<div class="kicker">Block 03</div>
+<h1>The true<br>day off.</h1>
+<p class="lede">This is the day your real life happens. Not the recovery day, not the shift run. If you only get one
+this week, it goes to the things that make the job survivable.</p>
+<div class="g3" style="margin-top:16pt">
+  <div class="card" style="min-height:2.4in"><h4>One appointment</h4>
+    <div class="small">Dentist, GP, haircut, the thing you keep moving. Book it here, not on a recovery day.</div>
+    <div class="fld" style="margin-top:10pt"></div></div>
+  <div class="card" style="min-height:2.4in"><h4>One person</h4>
+    <div class="small">Someone you have not seen because of the rotation. Put a name and a time.</div>
+    <div class="fld" style="margin-top:10pt"></div></div>
+  <div class="card" style="min-height:2.4in"><h4>One thing for you</h4>
+    <div class="small">Gym, book, film, nap with no guilt. Not productive. Yours.</div>
+    <div class="fld" style="margin-top:10pt"></div></div>
+</div>
+<h3 style="margin-top:18pt">Batch the boring stuff</h3>
+<div style="display:flex;gap:16pt;flex-wrap:wrap;font-size:8.6pt">
+  <div><span class="box" style="display:inline-block"></span> Groceries</div>
+  <div><span class="box" style="display:inline-block"></span> Laundry</div>
+  <div><span class="box" style="display:inline-block"></span> Cleaning</div>
+  <div><span class="box" style="display:inline-block"></span> Admin / bills</div>
+  <div><span class="box" style="display:inline-block"></span> Meal prep</div>
+</div>
+<div class="card" style="margin-top:16pt;background:#141A2E;border-color:#141A2E;color:#F8F4EC">
+  <div class="small" style="color:#C9C6D6"><b style="color:#F8F4EC">A rotation gives you more days off, not more free days.</b>
+  The whole point of this page is to make sure at least one of them is actually yours.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>13</span></div>
+</div>
+<div class="page" id="14">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>BLOCK 04 · CHANGEOVER</span></div>
+  <div class="pbody">
+<div class="kicker">Block 04</div>
+<h1>Changeover,<br>written in advance.</h1>
+<p class="lede">Nights back to days is the hardest 36 hours of the rotation &#8212; and you are deciding it at 0700
+on no sleep, which is the worst possible time. Decide now, follow the page later.</p>
+<div class="g2" style="margin-top:14pt">
+  <div class="card">
+    <h3 style="color:#8A8878">Nights &#8594; Days</h3>
+    <div class="flabel">Last night shift ends</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Sleep block</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Hard wake time</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Daylight + movement</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Target bedtime</div><div class="fld"></div>
+  </div>
+  <div class="card">
+    <h3 style="color:#8A8878">Days &#8594; Nights</h3>
+    <div class="flabel">First night shift starts</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Wake earlier by</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Nap window</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Caffeine cutoff</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Target sleep next morning</div><div class="fld"></div>
+  </div>
+</div>
+<h3 style="margin-top:16pt">The non-negotiables</h3>
+<div style="columns:2;column-gap:18pt"><div class="chk"><span class="box"></span><span>One anchor wake time, even after a bad sleep</span></div><div class="chk"><span class="box"></span><span>Daylight within 30 minutes of waking</span></div><div class="chk"><span class="box"></span><span>No long nap after 1500 when flipping to days</span></div><div class="chk"><span class="box"></span><span>Caffeine only before the cutoff you wrote down</span></div><div class="chk"><span class="box"></span><span>Two alarms, one across the room</span></div></div>
+<div class="card" style="margin-top:14pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Write the plan before the last night shift, not after it.</b> The version of you at 0700
+  will choose sleep over the plan every single time. That is not a character flaw &#8212; it is biology.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>14</span></div>
+</div>
+<div class="page" id="15">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>FUEL · SHIFT RUN</span></div>
+  <div class="pbody">
+<div class="kicker">Fuel</div>
+<h1>Eat on night<br>time, not habit.</h1>
+<p class="small" style="max-width:5.4in">Your body wants to eat at 1800 and fast at 0300. On nights, that is backwards.
+Eat your main meal early in the shift, keep 0100&#8211;0300 for the real food, and go light after 0400.</p>
+<table class="compact" style="margin-top:14pt">
+  <tr><th style="width:16%">When</th><th style="width:34%">What</th><th>Prep / notes</th></tr>
+  <tr><td><b>Pre-shift</b><br>1700&#8211;1830</td><td>Main meal: protein + complex carb + veg</td><td></td></tr>
+  <tr><td><b>On shift</b><br>2200&#8211;2300</td><td>Light snack: yoghurt, fruit, nuts</td><td></td></tr>
+  <tr><td><b>Mid-shift</b><br>0100&#8211;0300</td><td>Second real meal: protein + rice/pasta/potato</td><td></td></tr>
+  <tr><td><b>Late</b><br>0400&#8211;0500</td><td>Small: crackers, banana, protein shake</td><td></td></tr>
+  <tr><td><b>Post-shift</b><br>0700&#8211;0800</td><td>Light: eggs, toast, or nothing if not hungry</td><td></td></tr>
+</table>
+<div class="g2" style="margin-top:14pt">
+  <div class="card"><h4>Pack for three nights</h4>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>2 meals + 2 snacks per shift</span></div><div class="chk"><span class="box"></span><span>Water bottle 1.5&#8211;2 L</span></div><div class="chk"><span class="box"></span><span>Protein that travels</span></div><div class="chk"><span class="box"></span><span>Nothing that needs a microwave at 0300</span></div></div></div>
+  <div class="card"><h4>Grocery list</h4>
+    <div class="fld"></div><div class="fld" style="margin-top:6pt"></div><div class="fld" style="margin-top:6pt"></div>
+    <div class="fld" style="margin-top:6pt"></div><div class="fld" style="margin-top:6pt"></div></div>
+</div>
+<h3 style="margin-top:16pt">Prep once, eat three nights</h3>
+<div class="g3">
+  <div class="card"><h4>Day before</h4><div class="small">Cook one protein and one carb in bulk.
+    Portion into three containers. Fill the water bottles.</div></div>
+  <div class="card"><h4>Night of</h4><div class="small">Grab and go. No decisions at 1800, no vending machine at 0300.</div></div>
+  <div class="card"><h4>After the run</h4><div class="small">One real meal before the recovery sleep. Then nothing until you wake.</div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>15</span></div>
+</div>
+<div class="page" id="16">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>NEW GRAD · FIRST 90 NIGHTS</span></div>
+  <div class="pbody">
+<div class="kicker">New to nights</div>
+<h1>The first<br>90 nights.</h1>
+<p class="small" style="max-width:5.4in">Most new graduates start on nights. Nobody hands you a plan for the part
+that is not clinical. This is that plan.</p>
+<div class="g3" style="margin-top:14pt">
+  <div class="card" style="min-height:4in"><h3 style="color:#8A8878">Nights 1&#8211;30</h3>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>Learn the unit's 0300 rhythm</span></div><div class="chk"><span class="box"></span><span>Find your two safe people</span></div><div class="chk"><span class="box"></span><span>Write your own brain sheet</span></div><div class="chk"><span class="box"></span><span>Ask for a preceptor check-in weekly</span></div><div class="chk"><span class="box"></span><span>Protect one full recovery day</span></div></div></div>
+  <div class="card" style="min-height:4in"><h3 style="color:#8A8878">Nights 31&#8211;60</h3>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>Own a full assignment without panic</span></div><div class="chk"><span class="box"></span><span>Build a shift-opening routine</span></div><div class="chk"><span class="box"></span><span>Practise handoff out loud</span></div><div class="chk"><span class="box"></span><span>Track your differential and overtime</span></div><div class="chk"><span class="box"></span><span>Notice what you dread &#8212; name it</span></div></div></div>
+  <div class="card" style="min-height:4in"><h3 style="color:#8A8878">Nights 61&#8211;90</h3>
+    <div style="columns:1;column-gap:18pt"><div class="chk"><span class="box"></span><span>Teach one thing to a newer nurse</span></div><div class="chk"><span class="box"></span><span>Review your sleep data honestly</span></div><div class="chk"><span class="box"></span><span>Decide if nights are sustainable</span></div><div class="chk"><span class="box"></span><span>Book the CE you keep postponing</span></div><div class="chk"><span class="box"></span><span>Set one boundary at home</span></div></div></div>
+</div>
+<div class="frow" style="margin-top:16pt">
+  <div><div class="flabel">Start date</div><div class="fld"></div></div>
+  <div><div class="flabel">Preceptor</div><div class="fld"></div></div>
+  <div style="flex:2"><div class="flabel">What I want to be true by night 90</div><div class="fld"></div></div>
+</div>
+<div class="card" style="margin-top:16pt;background:#141A2E;border-color:#141A2E;color:#F8F4EC">
+  <div class="small" style="color:#C9C6D6"><b style="color:#F8F4EC">The part nobody tells you:</b> the first 90 nights are
+  not a test of whether you are good enough. They are a scheduling problem with a sleep problem attached.
+  Fix the schedule and the sleep, and the confidence follows.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>16</span></div>
+</div>
+<div class="page" id="17">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>THE MONTH</span></div>
+  <div class="pbody">
+<div class="kicker">The month</div>
+<h1>Rota first,<br>life second.</h1>
+<p class="small" style="max-width:5.4in">Copy the rota in the day it lands, mark the nights, then shade the recovery days.
+What is left unshaded is your actual free time &#8212; and it is usually less than it looks.</p>
+<table class="compact rota" style="margin-top:12pt">
+  <tr><th style="width:8%">Day</th><th style="width:12%">Shift</th><th style="width:34%">Sleep window</th><th>Real commitment / note</th></tr>
+  <tr><td>1</td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td></tr><tr><td>9</td><td></td><td></td><td></td></tr><tr><td>10</td><td></td><td></td><td></td></tr><tr><td>11</td><td></td><td></td><td></td></tr><tr><td>12</td><td></td><td></td><td></td></tr><tr><td>13</td><td></td><td></td><td></td></tr><tr><td>14</td><td></td><td></td><td></td></tr><tr><td>15</td><td></td><td></td><td></td></tr><tr><td>16</td><td></td><td></td><td></td></tr><tr><td>17</td><td></td><td></td><td></td></tr><tr><td>18</td><td></td><td></td><td></td></tr><tr><td>19</td><td></td><td></td><td></td></tr><tr><td>20</td><td></td><td></td><td></td></tr><tr><td>21</td><td></td><td></td><td></td></tr><tr><td>22</td><td></td><td></td><td></td></tr><tr><td>23</td><td></td><td></td><td></td></tr><tr><td>24</td><td></td><td></td><td></td></tr><tr><td>25</td><td></td><td></td><td></td></tr><tr><td>26</td><td></td><td></td><td></td></tr><tr><td>27</td><td></td><td></td><td></td></tr><tr><td>28</td><td></td><td></td><td></td></tr><tr><td>29</td><td></td><td></td><td></td></tr><tr><td>30</td><td></td><td></td><td></td></tr><tr><td>31</td><td></td><td></td><td></td></tr>
+</table>
+<div class="legend" style="margin-top:8pt">
+  <span><span class="dot" style="background:#141A2E"></span>N night</span>
+  <span><span class="dot" style="background:#B4883B"></span>D day</span>
+  <span><span class="dot" style="background:#D9D2C1"></span>O off</span>
+  <span><span class="dot" style="background:#8C86BE"></span>R recovery</span>
+  <span><span class="dot" style="background:#4E6E5D"></span>T changeover</span>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>17</span></div>
+</div>
+<div class="page" id="18">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>MONEY · DIFFERENTIAL & PAY</span></div>
+  <div class="pbody">
+<div class="kicker">Money</div>
+<h1>Know what the<br>shift is worth.</h1>
+<p class="small" style="max-width:5.4in">Differentials, overtime and extra shifts are where night nurses get quietly
+underpaid. Log them the night they happen, not at tax time.</p>
+<table class="compact pay" style="margin-top:12pt">
+  <tr><th>Date</th><th>Shift</th><th>Hrs</th><th>Base rate</th><th>Diff %</th><th>Extra / OT</th><th>Gross</th></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td colspan="6" style="text-align:right;border-bottom:none"><b>Total</b></td><td style="border-bottom:1pt solid #141A2E"></td></tr>
+</table>
+<div class="tiny" style="margin-top:5pt">Gross = hours &times; base rate &times; (1 + diff %) + extra. The browser edition does this maths as you type.</div>
+<div class="g2" style="margin-top:10pt">
+  <div class="card"><h4>Pay period</h4>
+    <div class="flabel">Start / end</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Expected gross</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Payslip actual</div><div class="fld"></div>
+    <div class="flabel" style="margin-top:8pt">Difference (check it)</div><div class="fld"></div></div>
+  <div class="card"><h4>Watch for</h4>
+    <div class="small">&#8226; Night differential applied to every eligible hour<br>
+    &#8226; Weekend differential on top<br>
+    &#8226; Overtime after 40, not after 36<br>
+    &#8226; Mandatory meeting time paid<br>
+    &#8226; Missed break / no-lunch adjustments</div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>18</span></div>
+</div>
+<div class="page" id="19">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>CAREER · RENEWALS & CE</span></div>
+  <div class="pbody">
+<div class="kicker">Career</div>
+<h1>Nothing expires<br>on your day off.</h1>
+<p class="small" style="max-width:5.4in">Every certificate that lapses costs you a shift, a bonus or a job offer.
+Put the dates here once and check it every month.</p>
+<table class="compact ce" style="margin-top:14pt">
+  <tr><th style="width:30%">Item</th><th style="width:18%">Expires</th><th style="width:14%">Status</th><th>Provider / notes</th></tr>
+  <tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="g2" style="margin-top:12pt">
+  <div class="card"><h4>CE hours this cycle</h4>
+    <div class="frow" style="margin-bottom:0">
+      <div><div class="flabel">Required</div><div class="fld"></div></div>
+      <div><div class="flabel">Completed</div><div class="fld"></div></div>
+      <div><div class="flabel">Remaining</div><div class="fld"></div></div>
+    </div></div>
+  <div class="card"><h4>Next action</h4>
+    <div class="small">The one course or renewal you will book this month.</div>
+    <div class="fld" style="margin-top:8pt"></div></div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>19</span></div>
+</div>
+<div class="page" id="20">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>TIME · PTO & SWAPS</span></div>
+  <div class="pbody">
+<div class="kicker">Time</div>
+<h1>PTO and swaps,<br>tracked.</h1>
+<table class="compact pto" style="margin-top:12pt">
+  <tr><th style="width:14%">Date</th><th style="width:22%">Type</th><th style="width:16%">Hours</th><th style="width:22%">Status</th><th>With / note</th></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<div class="g3" style="margin-top:12pt">
+  <div class="card"><div class="flabel">PTO balance</div><div class="fld lg"></div></div>
+  <div class="card"><div class="flabel">Requested</div><div class="fld lg"></div></div>
+  <div class="card"><div class="flabel">Remaining</div><div class="fld lg"></div></div>
+</div>
+<div class="card" style="margin-top:12pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Swaps are debt.</b> Write down who owes whom and when it is being repaid.
+  Most unit friction starts with a swap nobody wrote down.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>20</span></div>
+</div>
+<div class="page" id="21">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>WEEKLY REFLECTION</span></div>
+  <div class="pbody">
+<div class="kicker">Close the loop</div>
+<h1>What the shift<br>actually was.</h1>
+<p class="small" style="max-width:5.4in">Nights are hard to remember accurately. Two minutes here, once a week,
+is the difference between &ldquo;I am not coping&rdquo; and &ldquo;that was a bad run, and here is why.&rdquo;</p>
+<div style="margin-top:16pt">
+  <div class="flabel">One thing I caught that mattered</div><div class="fld lg"></div>
+  <div class="flabel" style="margin-top:12pt">One thing I would do differently</div><div class="fld lg"></div>
+  <div class="flabel" style="margin-top:12pt">One person I helped, or who helped me</div><div class="fld lg"></div>
+  <div class="flabel" style="margin-top:12pt">One boundary I kept</div><div class="fld lg"></div>
+  <div class="flabel" style="margin-top:12pt">One thing I am proud of</div><div class="fld lg"></div>
+</div>
+<div class="card" style="margin-top:16pt;background:#141A2E;border-color:#141A2E;color:#F8F4EC">
+  <div class="small" style="color:#C9C6D6">If three weeks in a row read &ldquo;exhausted, short-staffed, no break,&rdquo;
+  that is data, not a personal failing. Take it to someone who can change the assignment.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>21</span></div>
+</div>
+<div class="page" id="22">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>30-DAY SLEEP LOG</span></div>
+  <div class="pbody">
+<div class="kicker">30 days</div>
+<h1>Sleep log.</h1>
+<p class="small" style="max-width:5.4in">Not a wellness exercise. Four weeks of this shows you exactly which shift
+pattern is costing you sleep &#8212; and that is a conversation you can have with a manager.</p>
+<table class="compact sleep" style="margin-top:12pt">
+  <tr><th>Day</th><th>Shift</th><th>In bed</th><th>Asleep</th><th>Woke</th><th>Hours</th><th>Quality 1&#8211;5</th><th>Note</th></tr>
+  <tr><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>9</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>10</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>11</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>12</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>13</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>14</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>15</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>16</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>17</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>18</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>19</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>20</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>21</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>22</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>23</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>24</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>25</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>26</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>27</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>28</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>29</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>30</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+  <div class="pn"><span>the night shift system</span><span>22</span></div>
+</div>
+<div class="page" id="23">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>NOTES</span></div>
+  <div class="pbody">
+<div class="kicker">Scratch</div>
+<h1>Notes.</h1>
+<div style="height:7.35in;background-image:radial-gradient(#D9D2C1 0.7pt, transparent 0.7pt);
+     background-size:0.18in 0.18in;margin-top:10pt"></div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>23</span></div>
+</div>
+<div class="page" id="24">
+  <div class="ph"><span>THE NIGHT SHIFT SYSTEM</span><span>LICENCE</span></div>
+  <div class="pbody">
+<div class="kicker">The small print</div>
+<h1>Licence &amp;<br>safety.</h1>
+<div class="g2" style="margin-top:10pt">
+  <div class="card"><h4>What you bought</h4>
+    <div class="small">A personal-use printable planner. Print as many copies as you need for yourself.
+    Use it on your own tablet.</div></div>
+  <div class="card"><h4>What you can't do</h4>
+    <div class="small">Resell, share, redistribute, or include the files in another product.
+    No commercial use. No uploading to file-sharing sites.</div></div>
+  <div class="card"><h4>Not medical advice</h4>
+    <div class="small">This is an organisational tool, not clinical guidance. Always follow your employer's policy,
+    your scope of practice, and your unit's protocols.</div></div>
+  <div class="card"><h4>Patient information</h4>
+    <div class="small">Never write patient identifiers on these pages. Use initials only, and only where your
+    unit's policy allows a personal handover sheet. Keep it with you and dispose of it properly.</div></div>
+</div>
+<div class="card" style="margin-top:14pt">
+  <h4>Digital product, no refunds</h4>
+  <div class="small">Because the file is delivered instantly, all sales are final. If something is wrong with your
+  download, contact the store and it will be fixed.</div>
+</div>
+<div class="card" style="margin-top:12pt;background:#F3EBD8;border-color:#D9C79B">
+  <div class="small"><b>Printing:</b> US Letter, actual size, no scaling. Greyscale is fine.
+  For iPad, open in GoodNotes or Notability and duplicate pages as needed.</div>
+</div><div class="notes-fill"></div></div>
+  <div class="pn"><span>the night shift system</span><span>24</span></div>
+</div>
+<div class="page cover" style="justify-content:flex-end">
+  <div class="stars"></div>
+  <div class="ring"></div>
+  <div class="ring r2"></div>
+  <div class="inner" style="justify-content:flex-end">
+    <div class="time" style="margin-bottom:14pt">1900 &nbsp;&#8594;&nbsp; 0700</div>
+    <h1 style="font-size:34pt">Made for the<br>night crew.</h1>
+    <div class="sub" style="margin-top:10pt">Stay organized. Protect your sleep. Leave on time.</div>
+    <div class="meta" style="margin-top:30pt">
+      <div>The Night Shift System &nbsp;·&nbsp; Undated edition</div>
+      <div style="margin-top:8pt;text-transform:none;letter-spacing:0.05em;font-size:6.4pt;color:#B9B6C6">
+        Browser edition &mdash; fill these same pages on phone, tablet or laptop:
+      </div>
+      <div style="margin-top:3pt;text-transform:none;letter-spacing:0.03em;font-size:7.4pt;color:#C9A227">digistore24-7.netlify.app/nss/9c4d7e21</div>
+      <div style="margin-top:10pt;color:#C9A227">digistore24-7.netlify.app</div>
+    </div>
+  </div>
+</div></div></main>
+<div class="foot">
+  Everything you type saves in this browser automatically — no account, nothing sent to a server.
+  Use <b>Save as PDF</b> to keep a copy. Questions? <a href="https://digistore24-7.netlify.app/policies.html">Store policies &amp; contact</a>
+</div>
+<script>
+(function () {
+  var PW = 816, PH = 1056;            // 8.5in x 11in at 96dpi
+  var TITLES = ["Cover", "How to use — the four blocks", "Shift run planner", "Pre-shift checklist", "Night brain sheet — 4 patients", "Night brain sheet — 6 patients", "Hour-by-hour timeline", "Handoff / SBAR", "Day-sleep protocol", "Caffeine cutoff tracker", "Decompression routine", "Recovery day", "True day off", "Changeover plan", "Fuel plan + grocery list", "First 90 nights", "Monthly rota", "Differential + overtime", "CE + renewal log", "PTO + shift swaps", "Monthly reflection", "30-day sleep log", "Notes", "Licence + safety", "Back cover"];
+  var KEY = 'nss.planner.v1';
+  var doc = document.getElementById('doc');
+  var stage = document.getElementById('stage');
+  var pages = [].slice.call(doc.querySelectorAll('.page'));
+  var bar = document.querySelector('.bar');
+
+  // ---------- 1. wrap every page in a scalable sheet ----------
+  pages.forEach(function (p) {
+    var sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    p.parentNode.insertBefore(sheet, p);
+    sheet.appendChild(p);
+  });
+
+  // ---------- 2. turn the print layout into form controls ----------
+  pages.forEach(function (p) {
+    var pid = p.id || ('p' + p.dataset.i);
+
+    // blank ruled lines
+    [].slice.call(p.querySelectorAll('.fld')).forEach(function (el) {
+      var big = el.classList.contains('lg');
+      var inp = document.createElement(big ? 'textarea' : 'input');
+      inp.className = 'ifld' + (big ? ' lg' : '');
+      if (!big) inp.type = 'text';
+      else { inp.rows = 2; inp.spellcheck = false; }
+      var lab = el.parentElement && el.parentElement.querySelector('.flabel');
+      if (lab && lab.textContent.trim()) inp.setAttribute('aria-label', lab.textContent.trim());
+      if (el.getAttribute('style')) inp.setAttribute('style', el.getAttribute('style'));
+      if (el.parentElement) {
+        var host = el.parentElement;
+        host.replaceChild(inp, el);
+        if (host.classList.contains('frow')) {
+          var wrap = document.createElement('div');
+          wrap.style.flex = '1';
+          host.replaceChild(wrap, inp);
+          wrap.appendChild(inp);
+        }
+      }
+    });
+
+    // checkboxes
+    [].slice.call(p.querySelectorAll('.chk > .box')).forEach(function (el) {
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'box ibox';
+      var row = el.parentElement;
+      var txt = row && row.textContent.trim();
+      if (txt) cb.setAttribute('aria-label', txt);
+      el.replaceWith(cb);
+    });
+
+    // empty table cells
+    [].slice.call(p.querySelectorAll('td')).forEach(function (td) {
+      if (td.children.length === 0 && td.textContent.trim() === '' && !td.classList.contains('t')) {
+        td.classList.add('ic');
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        var th = td.closest('table') && td.closest('table').querySelector('th:nth-child(' + (td.cellIndex + 1) + ')');
+        if (th && th.textContent.trim()) inp.setAttribute('aria-label', th.textContent.trim());
+        td.appendChild(inp);
+      }
+    });
+
+    // ruled free-writing areas
+    [].slice.call(p.querySelectorAll('div.notes-fill')).forEach(function (el) {
+      var ta = document.createElement('textarea');
+      ta.className = 'notes-fill';
+      ta.spellcheck = false;
+      ta.setAttribute('aria-label', 'Notes');
+      el.replaceWith(ta);
+    });
+  });
+
+  // ---------- 3. stable keys + restore ----------
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+
+  var fieldsByPage = pages.map(function (p) {
+    var pid = p.id || 'p';
+    var list = [].slice.call(p.querySelectorAll('input, textarea'));
+    list.forEach(function (el, i) {
+      var k = pid + '.' + i;
+      el.dataset.k = k;
+      if (store[k] !== undefined) {
+        if (el.type === 'checkbox') el.checked = !!store[k];
+        else el.value = store[k];
+      }
+    });
+    return list;
+  });
+
+  var state = { page: 0, zoom: null };
+  if (store.__page) state.page = Math.min(pages.length - 1, Math.max(0, store.__page | 0));
+
+  // ---------- 4. page titles for the jump list ----------
+  var jump = document.getElementById('jump');
+  pages.forEach(function (p, i) {
+    var title = TITLES[i] || ('Page ' + (i + 1));
+    var o = document.createElement('option');
+    o.value = i;
+    o.textContent = ('0' + (i + 1)).slice(-2) + ' · ' + title;
+    jump.appendChild(o);
+  });
+
+  // ---------- 5. autosave ----------
+  var savedEl = document.getElementById('saved');
+  var timer = null;
+
+  function stamp() {
+    var d = new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function write() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(store));
+      savedEl.textContent = 'Saved ' + stamp();
+      savedEl.classList.add('on');
+    } catch (e) {
+      savedEl.textContent = 'Not saved';
+      savedEl.classList.remove('on');
+    }
+  }
+  function queue() {
+    savedEl.textContent = 'Saving…';
+    savedEl.classList.remove('on');
+    clearTimeout(timer);
+    timer = setTimeout(write, 450);
+  }
+
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el.dataset || !el.dataset.k) return;
+    store[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+    queue();
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && el.type === 'checkbox' && el.dataset && el.dataset.k) {
+      store[el.dataset.k] = el.checked;
+      queue();
+    }
+  });
+
+  // ---------- 6. view: page + zoom ----------
+  function fitScale() {
+    var avail = stage.clientWidth - 32;
+    return Math.max(0.3, Math.min(1, avail / PW));
+  }
+  function currentScale() {
+    return state.zoom === null ? fitScale() : state.zoom;
+  }
+  function render() {
+    var s = currentScale();
+    pages.forEach(function (p, i) {
+      var on = i === state.page;
+      p.classList.toggle('active', on);
+      if (on) p.style.transform = 'scale(' + s + ')';
+      var sheet = p.parentNode;
+      sheet.style.width = (on ? PW * s : 0) + 'px';
+      sheet.style.height = (on ? PH * s : 0) + 'px';
+      sheet.style.display = on ? 'block' : 'none';
+      sheet.style.boxShadow = on ? '' : 'none';
+    });
+    jump.value = state.page;
+    document.getElementById('prev').disabled = state.page === 0;
+    document.getElementById('next').disabled = state.page === pages.length - 1;
+    var hint = document.getElementById('payhint');
+    if (hint) hint.hidden = pages[state.page].id !== '18';
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
+    store.__page = state.page;
+    write();
+  }
+  function go(i) {
+    state.page = Math.max(0, Math.min(pages.length - 1, i));
+    render();
+  }
+
+  document.getElementById('prev').addEventListener('click', function () { go(state.page - 1); });
+  document.getElementById('next').addEventListener('click', function () { go(state.page + 1); });
+  jump.addEventListener('change', function () { go(+jump.value); });
+
+  document.getElementById('zoomin').addEventListener('click', function () {
+    state.zoom = Math.min(2, currentScale() * 1.15);
+    render();
+  });
+  document.getElementById('zoomout').addEventListener('click', function () {
+    state.zoom = Math.max(0.3, currentScale() / 1.15);
+    render();
+  });
+  document.getElementById('fit').addEventListener('click', function () {
+    state.zoom = null;
+    render();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(state.page + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(state.page - 1); }
+  });
+
+  window.addEventListener('resize', render);
+
+  // ---------- 7. print / clear ----------
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+  document.getElementById('clear').addEventListener('click', function () {
+    if (!confirm('Clear everything you have typed in this browser edition? This cannot be undone.')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  // ---------- 7. pay page: gross + total + pay-period difference ----------
+  function setupPay() {
+    var page = pages.filter(function (p) { return p.id === '18'; })[0];
+    if (!page) return;
+    var table = page.querySelector('table.pay');
+    if (!table) return;
+
+    function num(el) {
+      var v = parseFloat(String(el && el.value || '').replace(/[^0-9.\-]/g, ''));
+      return isFinite(v) ? v : 0;
+    }
+    function money(x) {
+      return (Math.round(x * 100) / 100).toLocaleString('en-US',
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); }
+
+    var allRows = [].slice.call(table.querySelectorAll('tr'));
+    var dataRows = allRows.filter(function (tr) { return tr.children.length >= 7; });
+    if (!dataRows.length) return;
+    var lastRow = allRows[allRows.length - 1];
+    var totalInput = null;
+    if (lastRow && lastRow.children.length < 7 && lastRow.lastElementChild) {
+      totalInput = lastRow.lastElementChild.querySelector('input');
+      if (totalInput) {
+        totalInput.readOnly = true; totalInput.tabIndex = -1; totalInput.classList.add('calc');
+        totalInput.setAttribute('aria-label', 'Total gross');
+      }
+    }
+    var gross = [];
+
+    function sumTotal() {
+      var s = 0, any = false;
+      gross.forEach(function (g) {
+        var v = parseFloat(String(g.value).replace(/[^0-9.\-]/g, ''));
+        if (isFinite(v)) { s += v; any = true; }
+      });
+      if (totalInput) totalInput.value = any ? money(s) : '';
+    }
+
+    dataRows.forEach(function (tr) {
+      var td = tr.children;
+      if (td.length < 7) return;
+      var cell = function (i) { return td[i] && td[i].querySelector('input'); };
+      var r = { hrs: cell(2), base: cell(3), diff: cell(4), extra: cell(5), gross: cell(6) };
+      if (!r.gross) return;
+      r.gross.classList.add('calc');
+      r.gross.setAttribute('aria-label', 'Gross pay (calculated)');
+      gross.push(r.gross);
+
+      function recalc() {
+        var h = num(r.hrs), b = num(r.base);
+        if (!h || !b) { sumTotal(); return; }
+        var v = h * b * (1 + num(r.diff) / 100) + num(r.extra);
+        r.gross.value = money(v);
+        fire(r.gross);
+        sumTotal();
+      }
+      [r.hrs, r.base, r.diff, r.extra].forEach(function (el) { if (el) el.addEventListener('input', recalc); });
+      r.gross.addEventListener('input', sumTotal);        // manual override still counts in the total
+      if (!r.gross.value && num(r.hrs) && num(r.base)) recalc();
+    });
+
+    // "Pay period" card: difference = payslip actual - expected
+    var cards = [].slice.call(page.querySelectorAll('.card'));
+    var payCard = cards.filter(function (c) {
+      var h = c.querySelector('h4');
+      return h && /pay period/i.test(h.textContent);
+    })[0];
+    if (payCard) {
+      var ins = [].slice.call(payCard.querySelectorAll('input'));
+      if (ins.length >= 4) {
+        var expected = ins[1], actual = ins[2], diffIn = ins[3];
+        diffIn.readOnly = true; diffIn.tabIndex = -1; diffIn.classList.add('calc');
+        diffIn.setAttribute('aria-label', 'Difference, payslip minus expected');
+        function diff() {
+          var e = expected.value.trim(), a = actual.value.trim();
+          if (!e || !a) { diffIn.value = ''; return; }
+          diffIn.value = money(num(actual) - num(expected));
+          fire(diffIn);
+        }
+        expected.addEventListener('input', diff);
+        actual.addEventListener('input', diff);
+        if (expected.value.trim() && actual.value.trim()) diff();
+      }
+    }
+    sumTotal();
+  }
+
+  setupPay();
+
+  write();
+  render();
+})();
+</script>
+</body>
+</html>

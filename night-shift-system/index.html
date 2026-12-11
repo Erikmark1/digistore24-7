@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Shift System — a 12-hour planner built around 1900–0700</title>
+<meta name="description" content="A 25-page undated planner for night-shift nurses. Shift blocks instead of weeks, a night brain sheet, day-sleep protocol, caffeine cutoff tracker, differential and overtime log. Instant PDF plus a fill-in browser edition.">
+<meta property="og:title" content="The Night Shift System">
+<meta property="og:description" content="Shift blocks, not weeks. A 25-page planner built around a 12-hour night shift — PDF, iPad, or fill it in online.">
+<meta property="og:image" content="https://digistore24-7.netlify.app/night-shift-system/img/pin1.png">
+<meta property="og:url" content="https://digistore24-7.netlify.app/night-shift-system/">
+<meta property="og:type" content="product">
+<link rel="canonical" href="https://digistore24-7.netlify.app/night-shift-system/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23141A2E'/><circle cx='50' cy='50' r='26' fill='none' stroke='%23C9A227' stroke-width='4'/></svg>">
+<style>
+  :root{
+    --ink:#141A2E; --ink-soft:#3A4059; --paper:#F8F4EC; --paper-2:#FBF8F1;
+    --gold:#B4883F; --gold-bright:#C9A227; --lav:#8C86BC; --line:#D9D2C1;
+    --muted:#6E7186; --faint:#8A8878;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+  .serif{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.015em;line-height:1.04}
+  .eyebrow{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .lede{font-size:19px;line-height:1.6;color:var(--ink-soft)}
+  .small{font-size:14px;color:var(--muted)}
+  .tiny{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  hr{border:0;border-top:1px solid var(--line);margin:0}
+
+  /* store bar */
+  .storebar{background:var(--ink);color:#C9C6D6;font-size:12.5px}
+  .storebar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;height:38px}
+  .storebar a{color:#E7E3D6;text-decoration:none;letter-spacing:.02em}
+  .storebar a:hover{color:var(--gold-bright)}
+  .storebar .sb-r{letter-spacing:.1em;text-transform:uppercase;font-size:10.5px;color:#8F8CA6}
+  @media(max-width:560px){.storebar .sb-r{display:none}}
+
+  /* nav */
+  header{position:sticky;top:0;z-index:50;background:rgba(248,244,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:66px}
+  .brand{font-family:Georgia,serif;font-size:17px;letter-spacing:.02em;text-decoration:none;white-space:nowrap}
+  .brand span{color:var(--gold)}
+  .nav-links{display:flex;gap:26px;font-size:14px;color:var(--ink-soft)}
+  .nav-links a{text-decoration:none}
+  .nav-links a:hover{color:var(--gold)}
+  .btn{
+    display:inline-block;text-decoration:none;text-align:center;
+    background:var(--ink);color:var(--paper);padding:13px 24px;border-radius:2px;
+    font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;
+    border:1px solid var(--ink);transition:background .15s ease,color .15s ease;
+  }
+  .btn:hover{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn.small-btn{padding:10px 18px;font-size:12px}
+
+  /* hero */
+  .hero{padding:72px 0 0}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+  .hero h1{font-size:66px;margin:18px 0 0}
+  .hero .lede{margin:24px 0 0;max-width:34em}
+  .hero-cta{display:flex;gap:14px;align-items:center;margin-top:34px;flex-wrap:wrap}
+  .price-line{display:flex;align-items:baseline;gap:10px;margin-top:22px}
+  .price{font-family:Georgia,serif;font-size:30px}
+  .price-was{color:var(--faint);text-decoration:line-through;font-size:17px}
+  .price-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#EFE3C9;color:#7A5B1E;padding:4px 8px;border-radius:2px}
+  .hero-shot{position:relative}
+  .hero-shot img{width:100%;box-shadow:0 30px 70px rgba(20,26,46,.18);transform:rotate(-2deg)}
+  .hero-shot::before{
+    content:"";position:absolute;inset:-40px -30px auto auto;width:280px;height:280px;border-radius:50%;
+    border:1px solid rgba(180,136,63,.35);z-index:-1
+  }
+  .trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-size:13px;color:var(--muted)}
+  .trust span::before{content:"·";margin-right:8px;color:var(--gold)}
+  .trust span:first-child::before{content:"";margin:0}
+
+  /* section furniture */
+  section{padding:84px 0}
+  .sec-head{max-width:44em}
+  .sec-head h2{font-size:40px;margin:14px 0 0}
+  .sec-head p{margin:16px 0 0;color:var(--ink-soft)}
+
+  /* problem */
+  .problems{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px}
+  .problem{background:var(--paper-2);padding:30px 26px}
+  .problem .n{font-family:Georgia,serif;font-size:13px;color:var(--gold);letter-spacing:.1em}
+  .problem h3{font-family:Georgia,serif;font-weight:400;font-size:21px;line-height:1.2;margin:12px 0 10px}
+  .problem p{margin:0;font-size:15px;color:var(--ink-soft);line-height:1.6}
+
+  /* blocks */
+  .blocks{background:var(--ink);color:var(--paper);padding:84px 0}
+  .blocks .eyebrow{color:var(--gold-bright)}
+  .blocks h2{font-size:40px;margin:14px 0 0}
+  .blocks .lede{color:#C9C6D6;margin-top:18px;max-width:40em}
+  .block-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:46px}
+  .block{border-top:1px solid rgba(201,162,39,.45);padding-top:18px}
+  .block .num{font-family:Georgia,serif;font-size:30px;color:var(--gold-bright);line-height:1}
+  .block h3{font-family:Georgia,serif;font-weight:400;font-size:20px;margin:12px 0 8px;color:var(--paper)}
+  .block p{margin:0;font-size:14.5px;color:#B9B6C6;line-height:1.55}
+
+  /* inside */
+  .inside{display:grid;grid-template-columns:1fr 1fr;gap:26px 54px;margin-top:44px}
+  .group h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;font-weight:600}
+  .group ul{list-style:none;margin:0;padding:0}
+  .group li{font-size:15.5px;padding:9px 0;border-bottom:1px solid #E7E1D2;display:flex;justify-content:space-between;gap:16px}
+  .group li em{font-style:normal;color:var(--faint);font-size:12px;letter-spacing:.06em;white-space:nowrap}
+
+  /* preview */
+  .preview{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:42px}
+  .thumb{background:#fff;box-shadow:0 12px 30px rgba(20,26,46,.12);overflow:hidden}
+  .thumb img{width:100%}
+  .thumb-cap{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:9px 11px;border-top:1px solid #EEE9DC}
+
+  /* offer */
+  .offer-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  .offer-card{background:var(--paper-2);border:1px solid var(--line);padding:38px 34px;position:relative}
+  .offer-card::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--gold)}
+  .offer-card h2{font-size:32px;margin:10px 0 0}
+  .offer-list{list-style:none;margin:24px 0 0;padding:0}
+  .offer-list li{font-size:15px;padding:9px 0 9px 26px;position:relative;border-bottom:1px solid #E9E3D4}
+  .offer-list li::before{content:"";position:absolute;left:0;top:16px;width:9px;height:9px;border:1px solid var(--gold);transform:rotate(45deg)}
+  .offer-price{display:flex;align-items:baseline;gap:12px;margin:26px 0 0}
+  .offer-price .price{font-size:44px}
+  .offer .btn{width:100%;margin-top:22px;padding:16px 24px}
+  .guarantee{font-size:12.5px;color:var(--muted);margin-top:14px;text-align:center}
+  .quote{font-family:Georgia,serif;font-size:26px;line-height:1.35;margin:0}
+  .quote-by{margin-top:18px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  /* faq */
+  details{border-bottom:1px solid var(--line);padding:18px 0}
+  summary{cursor:pointer;font-size:17px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:Georgia,serif;font-size:22px;color:var(--gold);line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin:12px 0 0;color:var(--ink-soft);font-size:15.5px;max-width:60em}
+
+  footer{background:var(--ink);color:#9C99B0;padding:54px 0;font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+  footer .brand{color:var(--paper);font-size:16px}
+  footer a{color:#C9C6D6;text-decoration:none}
+  footer a:hover{color:var(--gold-bright)}
+  .disclaimer{max-width:46em;line-height:1.6;margin-top:14px}
+
+  @media (max-width:900px){
+    .hero-grid,.offer-grid{grid-template-columns:1fr;gap:40px}
+    .hero h1{font-size:46px}
+    .hero{padding-top:44px}
+    .problems,.block-grid,.thumbs{grid-template-columns:1fr 1fr}
+    .inside{grid-template-columns:1fr}
+    .nav-links{display:none}
+    section{padding:60px 0}
+    .sec-head h2,.blocks h2{font-size:32px}
+    .hero-shot{order:-1}
+  }
+  @media (max-width:560px){
+    .problems,.block-grid,.thumbs{grid-template-columns:1fr}
+    .hero h1{font-size:38px}
+    .hero-cta .btn{width:100%}
+    .wrap{padding:0 20px}
+    .nav{height:auto;padding-top:12px;padding-bottom:12px;gap:12px;flex-wrap:wrap;justify-content:space-between}
+    .brand{font-size:15px}
+    .btn.small-btn{padding:9px 13px;font-size:11px;letter-spacing:.05em}
+    .hide-sm{display:none}
+    .hero-shot::before{display:none}
+    .offer-card{padding:28px 22px}
+  }
+</style>
+</head>
+<body>
+
+<div class="storebar">
+  <div class="wrap">
+    <a href="https://digistore24-7.netlify.app/">← Digistore24/7</a>
+    <span class="sb-r">Secure checkout by Payhip · instant download</span>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">The Night Shift <span>System</span></a>
+    <nav class="nav-links">
+      <a href="#why">Why it works</a>
+      <a href="#inside">What's inside</a>
+      <a href="#preview">Preview</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn small-btn" href="#buy">Get the planner<span class="hide-sm"> — $19</span></a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">For nurses who work nights</div>
+        <h1 class="serif">Shift blocks,<br>not weeks.</h1>
+        <p class="lede">
+          A 25-page undated planner built around a 12-hour night shift — 1900 to 0700.
+          Plan the shift, protect the sleep, and stop losing your days off to a recovery
+          you never actually scheduled.
+        </p>
+        <div class="hero-cta">
+          <a class="btn" href="#buy">Get the system</a>
+          <a class="btn ghost" href="#preview">See all 25 pages</a>
+        </div>
+        <div class="price-line">
+          <span class="price">$19</span>
+          <span class="price-was">$29</span>
+          <span class="price-tag">Launch price</span>
+        </div>
+        <div class="trust">
+          <span>Instant PDF download</span>
+          <span>Print at home, iPad, or in the browser</span>
+          <span>Undated — use it for years</span>
+        </div>
+      </div>
+      <div class="hero-shot">
+        <img src="img/p01.png" alt="The Night Shift System cover">
+      </div>
+    </div>
+  </section>
+
+  <!-- why -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">The problem</div>
+        <h2 class="serif">Every other planner gives up at 0300.</h2>
+        <p>
+          A weekly spread assumes you wake up in the morning, sleep at night, and have
+          seven equal days. None of that is true on nights — and the mismatch is why
+          planners get abandoned by the second week.
+        </p>
+      </div>
+      <div class="problems">
+        <div class="problem">
+          <div class="n">01</div>
+          <h3>The week is the wrong unit.</h3>
+          <p>A night shift is 12 hours. The day after it is not a day off. A weekly spread
+             flattens all of that into seven identical boxes and quietly sets you up to fail.</p>
+        </div>
+        <div class="problem">
+          <div class="n">02</div>
+          <h3>The hard part isn't the shift.</h3>
+          <p>It's the eight hours after it. Sleep that gets interrupted, a "recovery day"
+             filled with errands, and a changeover that lands on your worst 36 hours.</p>
+        </div>
+        <div class="problem">
+          <div class="n">03</div>
+          <h3>Paper that fights you.</h3>
+          <p>Brain sheets built for day shift. Med-pass columns that don't match when your
+             med pass actually is. Nowhere to log the differential you're owed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- blocks -->
+  <section class="blocks" id="method">
+    <div class="wrap">
+      <div class="eyebrow">The method</div>
+      <h2 class="serif">Plan in blocks, not weeks.</h2>
+      <p class="lede">
+        Four blocks make up a night-shift rotation. Three of them are the ones nobody plans,
+        and they are the reason a run falls apart. The system gives each one its own page.
+      </p>
+      <div class="block-grid">
+        <div class="block">
+          <div class="num">01</div>
+          <h3>Shift run</h3>
+          <p>The consecutive nights. Plan the essentials only: meals, bag, laundry,
+             one promise. Everything else waits.</p>
+        </div>
+        <div class="block">
+          <div class="num">02</div>
+          <h3>Recovery day</h3>
+          <p>The day after. It looks free on a calendar, so it fills with errands. Here it
+             stays empty on purpose: sleep, one meal, one walk.</p>
+        </div>
+        <div class="block">
+          <div class="num">03</div>
+          <h3>True day off</h3>
+          <p>Actually free. Book the appointment, see the person, do the thing. This is
+             where your real life goes.</p>
+        </div>
+        <div class="block">
+          <div class="num">04</div>
+          <h3>Changeover</h3>
+          <p>Nights back to days. The hardest 36 hours of the rotation — and the exact
+             moment you are least able to decide well. So it's decided in advance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- inside -->
+  <section id="inside">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">What's inside</div>
+        <h2 class="serif">Twenty-five pages. Nothing decorative.</h2>
+        <p>
+          Undated, US Letter, print-ready. Use the pages you need in the order you need
+          them — the sequence below is the order most people settle into by the third rotation.
+        </p>
+      </div>
+
+      <div class="inside">
+        <div class="group">
+          <h3>The shift</h3>
+          <ul>
+            <li>Shift run planner <em>03</em></li>
+            <li>Pre-shift checklist <em>04</em></li>
+            <li>Hour-by-hour timeline <em>07</em></li>
+            <li>Handoff &amp; SBAR <em>08</em></li>
+            <li>Fuel plan &amp; grocery list <em>15</em></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>On the floor</h3>
+          <ul>
+            <li>Night brain sheet — 4 patients <em>05</em></li>
+            <li>Night brain sheet — 6 patients <em>06</em></li>
+            <li>Watch list, due before 0700, who to call at 0300 <em>05</em></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>The sleep</h3>
+          <ul>
+            <li>Day-sleep protocol <em>09</em></li>
+            <li>Caffeine cutoff tracker <em>10</em></li>
+            <li>Decompression routine <em>11</em></li>
+            <li>30-day sleep log <em>22</em></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>The blocks</h3>
+          <ul>
+            <li>Recovery day <em>12</em></li>
+            <li>True day off <em>13</em></li>
+            <li>Changeover plan <em>14</em></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>The career</h3>
+          <ul>
+            <li>First 90 nights — new grad plan <em>16</em></li>
+            <li>Monthly rota <em>17</em></li>
+            <li>Differential &amp; overtime tracker <em>18</em></li>
+            <li>CE &amp; renewal log <em>19</em></li>
+            <li>PTO &amp; shift swaps <em>20</em></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>Keeping it honest</h3>
+          <ul>
+            <li>Monthly reflection <em>21</em></li>
+            <li>Notes <em>23</em></li>
+            <li>Licence &amp; safety <em>24</em></li>
+            <li>How to use this system <em>02</em></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- preview -->
+  <section class="preview" id="preview">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Preview</div>
+        <h2 class="serif">The actual pages.</h2>
+        <p>No mockups, no stock photos. These are renders of the real file you get.</p>
+      </div>
+      <div class="thumbs">
+        <div class="thumb"><img src="img/p05.png" alt="Night brain sheet, 4 patients"><div class="thumb-cap">Brain sheet · 4 patients</div></div>
+        <div class="thumb"><img src="img/p09.png" alt="Day-sleep protocol"><div class="thumb-cap">Day-sleep protocol</div></div>
+        <div class="thumb"><img src="img/p10.png" alt="Caffeine cutoff tracker"><div class="thumb-cap">Caffeine cutoff</div></div>
+        <div class="thumb"><img src="img/p12.png" alt="Recovery day page"><div class="thumb-cap">Recovery day</div></div>
+        <div class="thumb"><img src="img/p14.png" alt="Changeover plan"><div class="thumb-cap">Changeover</div></div>
+        <div class="thumb"><img src="img/p16.png" alt="First 90 nights plan"><div class="thumb-cap">First 90 nights</div></div>
+        <div class="thumb"><img src="img/p18.png" alt="Differential and overtime tracker"><div class="thumb-cap">Differential tracker</div></div>
+        <div class="thumb"><img src="img/p22.png" alt="30-day sleep log"><div class="thumb-cap">30-day sleep log</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- offer -->
+  <section class="offer" id="buy">
+    <div class="wrap offer-grid">
+      <div>
+        <div class="eyebrow">Your file, plus the browser edition</div>
+        <p class="quote serif">The goal is simple: stop rebuilding your schedule every rotation, and stop spending a recovery day you never planned.</p>
+        <div class="quote-by">What the system is for</div>
+        <p class="small" style="margin-top:26px;max-width:34em">
+          Works printed in a half-inch binder, as a PDF in GoodNotes, Notability or
+          Noteshelf, or typed straight into the browser edition — the same 25 pages, saving
+          as you go. Undated, so a missed week never becomes a blank reminder that you failed.
+        </p>
+      </div>
+
+      <div class="offer-card">
+        <div class="eyebrow">The Night Shift System</div>
+        <h2 class="serif">25 pages. Undated.</h2>
+        <ul class="offer-list">
+          <li>25-page PDF, US Letter, print-ready</li>
+          <li>Browser edition — fill the same pages online, autosaves, totals your pay page</li>
+          <li>Night brain sheets for 4 and 6 patients</li>
+          <li>Sleep protocol, caffeine cutoff, 30-day sleep log</li>
+          <li>Recovery day, true day off, changeover planner</li>
+          <li>Differential &amp; overtime tracker, CE and licence log</li>
+          <li>Free updates to every future version</li>
+        </ul>
+        <div class="offer-price">
+          <span class="price">$19</span>
+          <span class="price-was">$29</span>
+          <span class="price-tag">Launch price</span>
+        </div>
+        <a class="btn" href="https://payhip.com/b/BgmVX" target="_blank" rel="noopener" data-checkout>Get instant access - $19</a>
+        <div class="guarantee">Secure checkout by Payhip · cards &amp; PayPal · instant PDF · file problem? we replace it</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section id="faq">
+    <div class="wrap" style="max-width:840px">
+      <div class="sec-head" style="margin-bottom:34px">
+        <div class="eyebrow">Questions</div>
+        <h2 class="serif">The things people ask first.</h2>
+      </div>
+
+      <details open>
+        <summary>Is it dated?</summary>
+        <p>No. Every page is undated, so you can start on any night of the year and skip
+           a rotation without wasting paper. Print the pages you need, as many times as you need.</p>
+      </details>
+      <details>
+        <summary>Print or digital?</summary>
+        <p>All three. The PDF is US Letter, so it prints on any home printer without scaling,
+           imports cleanly into GoodNotes, Notability and Noteshelf on iPad, and every order also
+           includes the browser edition — see the next question.</p>
+      </details>
+      <details>
+        <summary>Can I fill it in online, without printing?</summary>
+        <p>Yes. Every order includes the browser edition: the same 25 pages, with every blank
+           line, box and table cell editable on a phone, tablet or laptop. It saves automatically
+           in your browser, so you can close the tab and come back, and <b>Save as PDF</b> gives you
+           a filled copy. On the differential page it works out gross pay from hours, base rate and
+           differential, keeps a running total, and checks your payslip against the expected figure.
+           The link is printed on the last page of the PDF, so keep your download.</p>
+      </details>
+      <details>
+        <summary>I work 8-hour nights, or I'm on days. Does it still work?</summary>
+        <p>The hour grid runs 1900–0700 in one-hour rows, so 8-hour nights just use fewer rows.
+           On days, the sleep and recovery pages are less relevant but the brain sheet, pay tracker
+           and CE log still are. A dedicated day-shift edition is in progress — buyers get it free.</p>
+      </details>
+      <details>
+        <summary>Is this clinical guidance?</summary>
+        <p>No. It's a planning and tracking tool, not medical advice, and it doesn't replace your
+           unit's protocols, policies or your own clinical judgement. The brain sheet is a memory aid
+           you fill in yourself.</p>
+      </details>
+      <details>
+        <summary>Can I share it with my unit?</summary>
+        <p>The standard licence is single-user. If you want to print for a whole floor, reply to your
+           receipt and ask about a unit licence — it's priced per bed, not per nurse.</p>
+      </details>
+      <details>
+        <summary>What if the file won't open, or something's wrong with it?</summary>
+        <p>Message the store through Payhip with the email you used at checkout and a short description.
+           Broken files and dead links get replaced. Because the download is instant, change-of-mind
+           refunds aren't available — so check the previews above before you buy, and ask first if
+           anything is unclear.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand serif">The Night Shift System</div>
+      <div class="disclaimer">
+        © <span id="yr">2026</span> The Night Shift System, sold by Digistore24/7.
+        A planner, not clinical advice. Not affiliated with any employer or licensing body.
+        Payments and file delivery by Payhip.
+      </div>
+    </div>
+    <div style="text-align:right">
+      <a href="#buy">Get the planner</a> · <a href="#faq">FAQ</a> ·
+      <a href="https://digistore24-7.netlify.app/policies.html">Policies</a> ·
+      <a href="https://payhip.com/DigitalStartUpForYou" target="_blank" rel="noopener">Contact the store</a>
+      <div style="margin-top:10px"><a href="https://digistore24-7.netlify.app/">← Back to Digistore24/7</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Checkout link - the live Payhip product. Change the price in Payhip, then
+  // update the $19/$29 numbers on this page and on the store cards.
+  var CHECKOUT_URL = "https://payhip.com/b/BgmVX";
+  var btns = document.querySelectorAll('[data-checkout]');
+  btns.forEach(function (b) {
+    if (CHECKOUT_URL) {
+      b.setAttribute('href', CHECKOUT_URL);
+      b.setAttribute('target', '_blank');
+      b.setAttribute('rel', 'noopener');
+    } else {
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        alert('Add your checkout link to CHECKOUT_URL in this file.');
+      });
+    }
+  });
+</script>
+</body>
+</html>
