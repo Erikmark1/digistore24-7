@@ -21,6 +21,7 @@
   /* Payhip product id -> price. Used as the checkout value. */
   var PRICES = {
     NOHiI: 7,
+    BgmVX: 19,
     TWYRm: 40,
     HtVOm: 17,
     VWAE4: 47,
