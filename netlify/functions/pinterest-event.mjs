@@ -1,19 +1,17 @@
 /*
  * Netlify Function: POST /.netlify/functions/pinterest-event
- * Forwards one web event to Pinterest's Conversions API.
+ * Forwards a consented web event to Pinterest's Conversions API.
  *
- * Environment variables (Netlify > Site settings > Environment variables):
- *   PINTEREST_ACCESS_TOKEN  - required, conversion access token from Ads Manager
- *   PINTEREST_AD_ACCOUNT_ID - optional, defaults to 549770974775
- *   PINTEREST_TEST_MODE     - "1" sends ?test=true (validated, not recorded)
- *   PINTEREST_DRY_RUN       - "1" returns the payload without calling Pinterest
+ * PINTEREST_ACCESS_TOKEN is stored only in Netlify environment variables.
+ * Test mode is the safe default. Set PINTEREST_TEST_MODE=0 only after
+ * an explicit decision to send live production conversion events.
  */
 import { createHash } from "node:crypto";
 
 const AD_ACCOUNT_ID = process.env.PINTEREST_AD_ACCOUNT_ID || "549770974775";
 const ACCESS_TOKEN = process.env.PINTEREST_ACCESS_TOKEN || "";
 const DRY_RUN = process.env.PINTEREST_DRY_RUN === "1";
-const TEST_MODE = process.env.PINTEREST_TEST_MODE === "1";
+const TEST_MODE = process.env.PINTEREST_TEST_MODE !== "0";
 
 const EVENT_MAP = {
   PageVisit: "page_visit",
@@ -100,6 +98,9 @@ export default async (request) => {
   if (!body || typeof body !== "object") {
     return json(400, { error: "invalid_body" });
   }
+  if (body.marketing_consent !== true) {
+    return json(403, { error: "marketing_consent_required" });
+  }
 
   const eventName = EVENT_MAP[body.name];
   if (!eventName) {
@@ -126,7 +127,6 @@ export default async (request) => {
   if (ip) userData.client_ip_address = ip;
   if (userAgent) userData.client_user_agent = userAgent;
 
-  /* Pinterest requires em, hashed_maids, or ip + user agent. */
   if (!userData.em && !(userData.client_ip_address && userData.client_user_agent)) {
     return json(422, { error: "missing_user_data" });
   }
@@ -155,7 +155,7 @@ export default async (request) => {
   if (Object.keys(customData).length) event.custom_data = customData;
 
   if (DRY_RUN) {
-    return json(200, { ok: true, dry_run: true, event });
+    return json(200, { ok: true, dry_run: true, test_mode: true, event });
   }
   if (!ACCESS_TOKEN) {
     console.error("pinterest-event: PINTEREST_ACCESS_TOKEN is not set");
@@ -167,7 +167,7 @@ export default async (request) => {
     (TEST_MODE ? "?test=true" : "");
 
   let response;
-  let text;
+  let responseText;
   try {
     response = await fetch(endpoint, {
       method: "POST",
@@ -178,26 +178,27 @@ export default async (request) => {
       body: JSON.stringify({ data: [event] }),
       signal: AbortSignal.timeout(8000)
     });
-    text = await response.text();
+    responseText = await response.text();
   } catch (error) {
-    console.error("pinterest-event: request failed", error);
+    console.error("pinterest-event: request failed", error && error.message);
     return json(502, { error: "pinterest_unreachable" });
   }
 
   let result;
   try {
-    result = text ? JSON.parse(text) : {};
+    result = responseText ? JSON.parse(responseText) : {};
   } catch {
-    result = { raw: text.slice(0, 1000) };
+    result = { unparsed_response: true };
   }
 
   if (!response.ok) {
-    console.error("pinterest-event: API error", response.status, text.slice(0, 1000));
+    console.error("pinterest-event: API error", response.status);
   }
 
   return json(response.ok ? 200 : 502, {
     ok: response.ok,
     status: response.status,
+    test_mode: TEST_MODE,
     pinterest: result
   });
 };
