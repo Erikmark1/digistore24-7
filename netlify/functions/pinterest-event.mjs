@@ -113,6 +113,7 @@ export default async (request) => {
   }
 
   const email = clean(body.email, 254);
+  const externalId = clean(body.external_id, 128);
   const ip =
     request.headers.get("x-nf-client-connection-ip") ||
     (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
@@ -122,6 +123,9 @@ export default async (request) => {
   const userData = {};
   if (email && email.includes("@")) {
     userData.em = [sha256(email.toLowerCase())];
+  }
+  if (/^[A-Za-z0-9_-]{16,128}$/.test(externalId)) {
+    userData.external_id = sha256(externalId);
   }
   if (epik) userData.click_id = epik;
   if (ip) userData.client_ip_address = ip;
