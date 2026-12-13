@@ -228,16 +228,25 @@
     );
   }
 
+  function trackPageVisit() {
+    var path = location.pathname.replace(/\\/+$/, "") || "/";
+    if (path === "/night-shift-system") {
+      track("PageVisit", { product_id: "BgmVX", content_name: "The Night Shift System | 12-Hour Night Nurse Planner" });
+    } else {
+      track("PageVisit");
+    }
+  }
+
   function startTracking() {
     if (!marketingConsent || listenersAdded) return;
     loadTag();
     listenersAdded = true;
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
-        if (marketingConsent) track("PageVisit");
+        if (marketingConsent) trackPageVisit();
       }, { once: true });
     } else {
-      track("PageVisit");
+      trackPageVisit();
     }
     document.addEventListener("submit", onFormSubmit, true);
     document.addEventListener("click", onLinkClick, true);
