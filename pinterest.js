@@ -9,6 +9,7 @@
   var TAG_ID = "2613590686504";
   var ENDPOINT = "/.netlify/functions/pinterest-event";
   var CONSENT_KEY = "ds77-marketing-consent-v1";
+  var VISITOR_ID_KEY = "ds77-pinterest-visitor-id-v1";
 
   var PRICES = {
     NOHiI: 7,
@@ -98,6 +99,19 @@
     return match ? decodeURIComponent(match[1]) : "";
   }
 
+  function getVisitorId() {
+    if (!marketingConsent) return "";
+    try {
+      var existing = localStorage.getItem(VISITOR_ID_KEY);
+      if (existing && /^[A-Za-z0-9_-]{16,128}$/.test(existing)) return existing;
+      var created = makeId("visitor").replace(/[^A-Za-z0-9_-]/g, "_");
+      localStorage.setItem(VISITOR_ID_KEY, created);
+      return created;
+    } catch (e) {
+      return "";
+    }
+  }
+
   function getEpik() {
     if (!marketingConsent) return "";
     try {
@@ -156,6 +170,7 @@
       event_id: id,
       url: location.href,
       epik: getEpik(),
+      external_id: getVisitorId(),
       marketing_consent: true
     };
     if (data.email) payload.email = data.email;
@@ -238,6 +253,7 @@
     }
     try {
       document.cookie = "_epik=; Max-Age=0; path=/; SameSite=Lax";
+      localStorage.removeItem(VISITOR_ID_KEY);
     } catch (e) {}
     log("marketing tracking disabled");
   }
