@@ -229,7 +229,7 @@
   }
 
   function trackPageVisit() {
-    var path = location.pathname.replace(/\\/+$/, "") || "/";
+    var path = location.pathname.replace(/\/+$/, "") || "/";
     if (path === "/night-shift-system") {
       track("PageVisit", { product_id: "BgmVX", content_name: "The Night Shift System | 12-Hour Night Nurse Planner" });
     } else {
