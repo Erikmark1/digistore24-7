@@ -125,7 +125,7 @@ export default async (request) => {
     userData.em = [sha256(email.toLowerCase())];
   }
   if (/^[A-Za-z0-9_-]{16,128}$/.test(externalId)) {
-    userData.external_id = sha256(externalId);
+    userData.external_id = [sha256(externalId)];
   }
   if (epik) userData.click_id = epik;
   if (ip) userData.client_ip_address = ip;
