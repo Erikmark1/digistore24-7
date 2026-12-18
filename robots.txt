@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://digistore24-7.netlify.app/sitemap.xml
+Sitemap: https://digistore247.shop/sitemap.xml

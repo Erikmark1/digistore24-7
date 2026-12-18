@@ -1,5 +1,5 @@
 /*
- * Pinterest tracking for digistore24-7.netlify.app
+ * Pinterest tracking for digistore247.shop
  * Marketing tracking starts only after explicit visitor consent.
  * The same event_id is used for Pinterest Tag and Conversions API deduplication.
  */

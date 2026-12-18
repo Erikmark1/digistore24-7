@@ -3,7 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2027 Budget Planner</title>
+<title>2027 Budget Planner — Free Budget & Bill Tracker | Digistore24/7</title>
+<meta name="description" content="A free 2027 budget planner in your browser: monthly budgets, bills, savings goals and debt payoff. No account, no download — your data stays on your device.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://digistore247.shop/planner">
+<meta name="theme-color" content="#0d1f45">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digistore24/7">
+<meta property="og:title" content="2027 Budget Planner — Free Budget & Bill Tracker">
+<meta property="og:description" content="Plan all 12 months of 2027 in your browser — budgets, bills, savings goals and debt. Free, no account, printable.">
+<meta property="og:url" content="https://digistore247.shop/planner">
+<meta property="og:image" content="https://pe56d.s3.amazonaws.com/o_1k74nl3535b4oui16mk154e1ddl1c.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 Budget Planner — Free Budget & Bill Tracker">
+<meta name="twitter:description" content="Plan all 12 months of 2027 in your browser — budgets, bills, savings goals and debt. Free and printable.">
+<meta name="twitter:image" content="https://pe56d.s3.amazonaws.com/o_1k74nl3535b4oui16mk154e1ddl1c.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2027 Budget Planner",
+  "url": "https://digistore247.shop/planner",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230d1f45'/><text y='.9em' x='50%25' text-anchor='middle' font-size='60'>💰</text></svg>">
 <style>
   :root{--navy:#0d1f45;--navy-deep:#091630;--navy-soft:#132a58;--gold:#FFC32B;--muted:#93a1c0;--line:rgba(147,161,192,.22);--good:#3ecf8e;--bad:#ff7a7a}
@@ -28,6 +53,8 @@
   section.active{display:block}
   h1{font-size:clamp(22px,3.5vw,30px);font-weight:800;margin-bottom:4px}
   h2{font-size:17px;font-weight:800;margin:22px 0 10px}
+  h3{font-size:17px;font-weight:800;margin:22px 0 10px}
+  .section-title{font-size:clamp(22px,3.5vw,30px);font-weight:800;margin:22px 0 4px}
   .sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
   .card{background:var(--navy-soft);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -94,7 +121,7 @@
     input,textarea,select{border-color:#bbb;background:#fff;color:#111}
     th,td{border-color:#ddd;color:#111}
     .kpi .val,.kpi .lbl,.mcard .r,td,th{color:#111!important}
-    h1,h2,.mn{color:#0d1f45}
+    h1,h2,h3,.mn{color:#0d1f45}
     .totline{border-color:#ccc;color:#111}
   }
 </style>
@@ -128,7 +155,7 @@
     <div class="chart no-print" id="chart"></div>
     <div id="mdash"></div>
     <div class="card">
-      <h2 style="margin-top:0">How to use your planner</h2>
+      <h3 style="margin-top:0">How to use your planner</h3>
       <ol class="steps">
         <li><b>Monthly budget</b> — pick a month, set planned amounts for every income and expense, then type actuals as you spend.</li>
         <li><b>Savings goals &amp; debt</b> — set targets and update them whenever you save or pay down.</li>
@@ -139,7 +166,7 @@
   </section>
 
   <section id="tab-month">
-    <h1>Monthly budget</h1>
+    <h2 class="section-title">Monthly budget</h2>
     <p class="sub">Plan first, then track. Green means you're under budget.</p>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <select id="msel"></select>
@@ -147,12 +174,12 @@
     </div>
     <div class="grid2">
       <div class="card">
-        <h2 style="margin-top:0">Income</h2>
+        <h3 style="margin-top:0">Income</h3>
         <table id="tinc"></table>
         <button class="btn btn-ghost btn-sm add" data-add="income">+ Add income</button>
       </div>
       <div class="card">
-        <h2 style="margin-top:0">Expenses</h2>
+        <h3 style="margin-top:0">Expenses</h3>
         <table id="texp"></table>
         <button class="btn btn-ghost btn-sm add" data-add="expenses">+ Add expense</button>
       </div>
@@ -165,27 +192,27 @@
       <p class="hint" id="m-note-hint"></p>
     </div>
     <div class="card">
-      <h2 style="margin-top:0">Notes for this month</h2>
+      <h3 style="margin-top:0">Notes for this month</h3>
       <textarea id="m-notes" placeholder="What worked? What blew the budget? Notes for next month..."></textarea>
     </div>
   </section>
 
   <section id="tab-goals">
-    <h1>Savings goals</h1>
+    <h2 class="section-title">Savings goals</h2>
     <p class="sub">Name it, target it, fill it up.</p>
     <div id="goals"></div>
     <button class="btn btn-gold btn-sm add" data-add="goals">+ New goal</button>
   </section>
 
   <section id="tab-debt">
-    <h1>Debt payoff</h1>
+    <h2 class="section-title">Debt payoff</h2>
     <p class="sub">Update the remaining balance as you pay — watch the bars fill the other way.</p>
     <div id="debts"></div>
     <button class="btn btn-gold btn-sm add" data-add="debts">+ New debt</button>
   </section>
 
   <section id="tab-bills">
-    <h1>Bill tracker</h1>
+    <h2 class="section-title">Bill tracker</h2>
     <p class="sub">Tick each bill as paid, month by month. Amounts show once on the left.</p>
     <div class="card" style="overflow-x:auto">
       <table class="billgrid" id="tbills"></table>
@@ -194,22 +221,22 @@
   </section>
 
   <section id="tab-settings">
-    <h1>Settings</h1>
+    <h2 class="section-title">Settings</h2>
     <p class="sub">Your data lives only on this device. Back it up any time.</p>
     <div class="card">
       <div class="grid2">
         <div>
-          <h2 style="margin-top:0">Your name</h2>
+          <h3 style="margin-top:0">Your name</h3>
           <input type="text" id="s-name" placeholder="e.g. Erik">
         </div>
         <div>
-          <h2 style="margin-top:0">Currency symbol</h2>
+          <h3 style="margin-top:0">Currency symbol</h3>
           <input type="text" id="s-cur" maxlength="3" placeholder="$">
         </div>
       </div>
     </div>
     <div class="card">
-      <h2 style="margin-top:0">Backup &amp; restore</h2>
+      <h3 style="margin-top:0">Backup &amp; restore</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-ghost btn-sm" id="s-exp">⬇ Export backup file</button>
         <button class="btn btn-ghost btn-sm" id="s-imp">⬆ Import backup</button>
@@ -218,7 +245,7 @@
       <p class="hint">Export saves a .json file you can move to another device or keep as a copy.</p>
     </div>
     <div class="card">
-      <h2 style="margin-top:0" class="danger">Start over</h2>
+      <h3 style="margin-top:0" class="danger">Start over</h3>
       <p class="hint" style="margin-bottom:10px">Erases all planner data on this device. Export a backup first if you might need it.</p>
       <button class="btn btn-ghost btn-sm danger" id="s-reset">🗑 Erase everything</button>
     </div>

@@ -71,19 +71,19 @@
 <footer>Digistore24/7 pin kit · <a href="/pins.html">← Batch 1</a> · <a href="/">Shop</a> · <a href="/free.html">Free hooks</a></footer>
 <div class="toast" id="toast">Copied ✓</div>
 <script>
-var SHOP = "https://digistore24-7.netlify.app/";
+var SHOP = "https://digistore247.shop/";
 var PINS = [
   { n: 1, seed: 3801,
     title: "Faceless Digital Products for Camera-Shy Creators (from $7)",
     desc: "You don't need to show your face to build a digital shop. This is a full store of faceless-friendly guides, playbooks, templates and courses — digital marketing, Pinterest, Instagram, YouTube and more. Every product is an instant download, and the entry guide is $7. Browse the whole shelf in one place. #FacelessDigitalProducts #CameraShyCreator #DigitalProducts #OnlineShop",
     head: "Faceless products, from $7",
-    link: "https://digistore24-7.netlify.app/",
+    link: "https://digistore247.shop/",
     prompt: "elegant dark navy blue flat lay with a smartphone showing a luxury online shop grid, gold accents, soft studio light, product cards glowing, photorealistic, no text, no words, no letters" },
   { n: 2, seed: 3802,
     title: "5 Digital Products You Can Sell Without Showing Your Face",
     desc: "No camera, no dancing, no talking head. These are the five easiest digital products for shy creators: templates, planners, prompt packs, checklists and mini-guides. Make one once, deliver it instantly, and sell it from a simple shop. The full starter shelf — guides, hooks, courses and kits — is one link away. #DigitalProductsToSell #FacelessBusiness #DigitalProductIdeas #ShyCreator",
     head: "5 things you can sell without your face",
-    link: "https://digistore24-7.netlify.app/",
+    link: "https://digistore247.shop/",
     prompt: "five glowing gold product cards fanned out on a dark navy background, minimal luxury 3d render, soft rim light, no text, no words, no letters" },
   { n: 3, seed: 3803,
     title: "Digital Marketing Guide for Beginners — Start at $7",
@@ -212,7 +212,7 @@ function drawPin(cv, img, p) {
   ctx.textBaseline = "alphabetic";
   ctx.font = "600 27px 'Segoe UI', Arial, sans-serif";
   ctx.fillStyle = "rgba(255,255,255,0.88)";
-  var ut = (p && p.link) ? p.link.replace(/^https?:\/\//, "") : "digistore24-7.netlify.app";
+  var ut = (p && p.link) ? p.link.replace(/^https?:\/\//, "") : "digistore247.shop";
   ctx.fillText(ut, (W - ctx.measureText(ut).width) / 2, H - 104);
 }
 var queue = [];
