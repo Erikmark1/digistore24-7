@@ -28,7 +28,7 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
   for(const lang of ['en','et']){
     await page.locator('[data-lang="'+lang+'"]').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
-    const dimensions=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    const dimensions=await page.evaluate(()=>{const w=document.documentElement.clientWidth,scroll=document.documentElement.scrollWidth;return {w,scroll,overflow:scroll>w+1?[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>w+1;}).slice(0,12).map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'svg',right:Math.round(el.getBoundingClientRect().right)})):[]};});
     assert.ok(dimensions.scroll<=dimensions.w+1,'horizontal overflow '+width+' '+lang+' '+JSON.stringify(dimensions));
     assert.ok(await page.locator('#world').isVisible());
     await page.locator('[data-country="FI"]').click();
