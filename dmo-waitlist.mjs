@@ -34,7 +34,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  const root=byId('dmo-waitlist'),form=byId('waitlist-form'),action=byId('waitlist-confirm'),status=byId('waitlist-status'),deletion=byId('waitlist-delete-form'),deletePanel=byId('waitlist-delete-panel');
  if(!root||!form||!action||!status||!deletion||!deletePanel)return;
  const api=resolveApi(win.location.origin);
- let link=readLink(win.location.hash),available=false,actions=false,busy=false,phase='closed';
+ let link=readLink(win.location.hash),available=false,actions=false,publicActions=false,busy=false,phase='closed';
  // The fragment never becomes an API query parameter. No POST on page load.
  if(win.location.hash.startsWith('#waitlist-')||win.location.hash.startsWith('#confirm='))win.history.replaceState(null,'',win.location.pathname+win.location.search);
  const lang=()=>doc.documentElement.lang==='en'?'en':'et';
@@ -46,7 +46,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
   action.textContent=m[(link?.action||'confirm')+'Button'];
   form.hidden=!available||Boolean(link);
   action.hidden=!actions||!link;
-  deletePanel.hidden=!actions||Boolean(link);
+  deletePanel.hidden=!publicActions||Boolean(link);
   for(const control of form.elements)control.disabled=form.hidden||busy;
   for(const control of deletion.elements)control.disabled=deletePanel.hidden||busy;
   action.disabled=action.hidden||busy;
@@ -55,7 +55,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  doc.addEventListener('dmo-language-change',render);render();
  if(!api)return;
  try{const result=await requestWaitlist(api,'status',undefined,fetchImpl);
-  if(matchingStatus(result)){actions=result.actions_enabled===true;available=result.enabled===true&&actions;}
+  if(matchingStatus(result)){publicActions=result.actions_enabled===true;actions=publicActions||(Boolean(link)&&result.qa_actions_enabled===true);available=result.enabled===true&&publicActions;}
  }catch{}
  phase=link&&actions?link.action:available?'ready':'closed';render();
  form.addEventListener('submit',async event=>{
@@ -79,7 +79,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  });
  deletion.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!actions||busy||link||!deletion.reportValidity())return;
+  if(!publicActions||busy||link||!deletion.reportValidity())return;
   const email=deletion.elements.namedItem('email').value.trim();if(!email)return;
   busy=true;phase='busy';render();
   try{if((await requestWaitlist(api,'delete-request',{email},fetchImpl)).accepted!==true)throw new Error('request');deletion.reset();phase='deletionRequested';}

@@ -93,3 +93,15 @@ test('invalid fragments are rejected',()=>{
  assert.equal(readLink('#waitlist-delete?token='+'a'.repeat(43)),null);
  assert.equal(matchingStatus(ready),true);
 });
+
+test('QA status exposes only explicit token action, never signup or deletion requests',async()=>{
+ const qa={...ready,enabled:false,actions_enabled:false,qa_actions_enabled:true},p=page(),calls=[];
+ await initialize(p.doc,p.win,async(url,o)=>{calls.push([url,o]);return response(qa);});
+ assert.equal(p.nodes['waitlist-form'].hidden,true);assert.equal(p.nodes['waitlist-delete-panel'].hidden,true);
+ await p.nodes['waitlist-delete-form'].submit({preventDefault(){}});assert.equal(calls.length,1);
+ const token='x'.repeat(43),q=page({hash:'#waitlist-confirm?token='+token}),requests=[];
+ await initialize(q.doc,q.win,async(url,o)=>{requests.push([url,o]);return response(url.endsWith('status')?qa:{confirmed:true});});
+ assert.equal(q.nodes['waitlist-form'].hidden,true);assert.equal(q.nodes['waitlist-confirm'].hidden,false);assert.equal(requests.length,1);
+ await q.nodes['waitlist-confirm'].click();assert.equal(requests[1][0],api+'/api/waitlist/confirm');
+ assert.equal(q.nodes['waitlist-delete-panel'].hidden,true);
+});
