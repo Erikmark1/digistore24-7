@@ -1,0 +1,63 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('fs');
+const path=require('path');
+const origin='https://deploy-preview-11--digistore24-7.netlify.app';
+const api='https://digital-marketing-os-test.onrender.com';
+const html=fs.readFileSync(path.join(__dirname,'../digital-marketing-os.html'),'utf8');
+const js=fs.readFileSync(path.join(__dirname,'../dmo-waitlist.mjs'),'utf8');
+const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:3500,consent_version:'prelaunch-2026-12-24-v1'};
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try{
+ for(const width of [320,375,600,768,1280]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  const calls=[];
+  await page.route('**/*',async r=>{
+    const u=new URL(r.request().url());
+    if(u.origin===origin&&u.pathname==='/digital-marketing-os.html')return r.fulfill({contentType:'text/html',body:html});
+    if(u.origin===origin&&u.pathname==='/dmo-waitlist.mjs')return r.fulfill({contentType:'text/javascript',body:js});
+    if(u.origin===api){calls.push(r.request().method()+' '+u.pathname);return r.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':origin},body:JSON.stringify(u.pathname.endsWith('/status')?status:{confirmed:true})});}
+    return r.abort();
+  });
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await Promise.all([page.waitForResponse(r=>r.url()===api+'/api/waitlist/status'),page.goto(origin+'/digital-marketing-os.html')]);
+  await page.waitForFunction(()=>document.querySelector('#waitlist-status')?.textContent.includes('suletud'));
+  assert.equal(await page.locator('#waitlist-form').isVisible(),false);
+  assert.equal(await page.locator('#waitlist-delete-panel').isVisible(),false);
+  for(const lang of ['en','et']){
+    await page.locator('[data-lang="'+lang+'"]').click();
+    assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    const dimensions=await page.evaluate(()=>({w:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    assert.ok(dimensions.scroll<=dimensions.w+1,'horizontal overflow '+width+' '+lang+' '+JSON.stringify(dimensions));
+    assert.ok(await page.locator('#world').isVisible());
+    await page.locator('[data-country="FI"]').click();
+    assert.match(await page.locator('#mapLabel').innerText(),/Soome|Finland/);
+  }
+  assert.ok(calls.includes('GET /api/waitlist/status'));
+  assert.equal(calls.filter(x=>x.startsWith('POST')).length,0);
+  assert.equal(errors.length,0,errors.join(','));
+  console.log('PASS',width,'px bilingual map, no overflow, waitlist closed, no POST');
+  await page.close();
+ }
+ // Test the explicit, synthetic link action on the actual mobile DOM.
+ const page=await browser.newPage({viewport:{width:375,height:812}});
+ let calls=[];
+ await page.route('**/*',async r=>{
+ const u=new URL(r.request().url());
+ if(u.origin===origin&&u.pathname==='/digital-marketing-os.html')return r.fulfill({contentType:'text/html',body:html});
+ if(u.origin===origin&&u.pathname==='/dmo-waitlist.mjs')return r.fulfill({contentType:'text/javascript',body:js});
+ if(u.origin===api){if(r.request().method()!=='OPTIONS')calls.push(r.request().method()+' '+u.pathname);return r.fulfill({contentType:'application/json',headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'content-type'},body:JSON.stringify(u.pathname.endsWith('/status')?status:{confirmed:true})});}
+ return r.abort();
+ });
+ await page.goto(origin+'/digital-marketing-os.html#waitlist-confirm?token='+'x'.repeat(43));
+ await page.locator('#waitlist-confirm').waitFor({state:'visible'});
+ assert.equal(calls.filter(x=>x.startsWith('POST')).length,0);
+ assert.equal(new URL(page.url()).hash,'');
+ await page.locator('#waitlist-confirm').click();
+ await page.waitForFunction(()=>document.querySelector('#waitlist-status').textContent.includes('kinnitatud'));
+ assert.equal(calls.filter(x=>x.startsWith('POST')).length,1);
+ assert.equal(await page.locator('#waitlist-form').isVisible(),false);
+ console.log('PASS synthetic mobile confirmation, explicit click only');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

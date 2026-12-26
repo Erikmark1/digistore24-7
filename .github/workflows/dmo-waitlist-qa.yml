@@ -1,0 +1,23 @@
+name: DMO waitlist preview QA
+on:
+  pull_request:
+    paths:
+      - 'digital-marketing-os.html'
+      - 'dmo-waitlist.mjs'
+      - 'tests/dmo-*'
+      - '.github/workflows/dmo-waitlist-qa.yml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/dmo-waitlist.test.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/dmo-mobile.browser.cjs
