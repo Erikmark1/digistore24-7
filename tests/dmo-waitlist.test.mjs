@@ -8,7 +8,8 @@ const api='https://digital-marketing-os-test.onrender.com';
 const html=readFileSync(new URL('../digital-marketing-os.html',import.meta.url),'utf8');
 
 test('existing public page preserves prices, map, canonical and language controls',()=>{
- assert.match(html,/9,99 €/);assert.match(html,/€9\.99/);assert.match(html,/35 €/);assert.match(html,/€35\/month/);
+ assert.match(html,/9,99 €/);assert.match(html,/€9\.99/);assert.match(html,/19,99 €/);assert.match(html,/€19\.99\/month/);
+ assert.match(html,/5\. veebruar 2027/);assert.match(html,/5 February 2027/);
  assert.match(html,/id="world"/);assert.match(html,/data-lang="et"/);assert.match(html,/data-lang="en"/);
  assert.match(html,/href="https:\/\/digistore247\.shop\/digital-marketing-os\.html"/);
  assert.match(html,/id="waitlist-form" method="post" hidden/);
@@ -39,7 +40,7 @@ function page({host=origin,hash='',language='et',release='preview'}={}){
  const win={location:{origin:host,hash,pathname:'/digital-marketing-os.html',search:'?lang='+language},history:{replaceState(){win.location.hash='';}}};
  return {nodes,doc,win,listeners,content};
 }
-const ready={enabled:true,actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:3500,consent_version:'prelaunch-2026-12-24-v1'};
+const ready={enabled:true,actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1'};
 const response=data=>({ok:true,json:async()=>data});
 test('production preview code never calls backend; form remains hidden',async()=>{
  const p=page({host:'https://digistore247.shop'});await initialize(p.doc,p.win,()=>assert.fail('network call'));assert.equal(p.nodes['waitlist-form'].hidden,true);
