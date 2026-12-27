@@ -28,10 +28,10 @@ test('request does not transmit credentials or follow redirects',async()=>{
   assert.deepEqual(JSON.parse(o.body),payload);return {ok:true,json:async()=>({accepted:true})};
  }),{accepted:true});
 });
-function page({host=origin,hash='',language='et'}={}){
+function page({host=origin,hash='',language='et',release='preview'}={}){
  const nodes=Object.fromEntries(['dmo-waitlist','waitlist-form','waitlist-confirm','waitlist-status','waitlist-test-note','waitlist-email-label','waitlist-consent-label','waitlist-privacy','waitlist-submit','waitlist-name-label','waitlist-notifications-label','waitlist-delete-form','waitlist-delete-panel','waitlist-delete-title','waitlist-delete-help','waitlist-delete-email-label','waitlist-delete-submit'].map(id=>[id,{hidden:true,disabled:true,textContent:'',addEventListener(key,fn){this[key]=fn;}}]));
  const fields={name:{value:'QA'},email:{value:'synthetic@example.test'},privacy_consent:{checked:true},launch_notifications:{checked:false}};
- nodes['dmo-waitlist'].dataset={release:'preview'};
+ nodes['dmo-waitlist'].dataset={release};
  Object.assign(nodes['waitlist-form'],{elements:Object.assign(Object.values(fields),{namedItem:key=>fields[key]}),reportValidity:()=>true,reset(){fields.email.value='';}});
  Object.assign(nodes['waitlist-delete-form'],{elements:Object.assign([fields.email],{namedItem:key=>fields[key]}),reportValidity:()=>true,reset(){fields.email.value='';}});
  const listeners={},content={};
@@ -43,6 +43,21 @@ const ready={enabled:true,actions_enabled:true,page_path:'/digital-marketing-os.
 const response=data=>({ok:true,json:async()=>data});
 test('production preview code never calls backend; form remains hidden',async()=>{
  const p=page({host:'https://digistore247.shop'});await initialize(p.doc,p.win,()=>assert.fail('network call'));assert.equal(p.nodes['waitlist-form'].hidden,true);
+});
+test('preview origin with non-preview or missing release never contacts backend',async()=>{
+ for(const release of ['production','', 'unknown']){
+  const p=page({release,hash:'#waitlist-confirm?token='+'x'.repeat(43)});
+  await initialize(p.doc,p.win,()=>assert.fail('network call'));
+  assert.equal(p.nodes['waitlist-form'].hidden,true);
+  assert.equal(p.nodes['waitlist-confirm'].hidden,true);
+  assert.equal(p.nodes['waitlist-delete-panel'].hidden,true);
+  assert.equal(p.win.location.hash,'');
+ }
+});
+test('status accepts only GET and state-changing operations require a JSON POST',async()=>{
+ for(const [operation,body] of [['status',{}],['join',undefined],['confirm',undefined],['unsubscribe',null],['delete-request',[]],['delete-confirm','token']]){
+  await assert.rejects(requestWaitlist(api,operation,body,()=>assert.fail('network call')),/unavailable/);
+ }
 });
 test('closed or wrong-route backend never enables form',async()=>{
  for(const data of [{enabled:false},{enabled:true,page_path:'/prelaunch-preview.html'}]){

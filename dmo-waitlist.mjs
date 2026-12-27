@@ -7,6 +7,9 @@ export function resolveApi(origin) {
 }
 export async function requestWaitlist(api, operation, body, fetchImpl=globalThis.fetch) {
   if(api!==TEST_API||!['status','join','confirm','unsubscribe','delete-request','delete-confirm'].includes(operation))throw new Error('unavailable');
+  // Status is read-only. Every user action requires an explicit JSON POST.
+  if((operation==='status')!==(body===undefined)||
+     (body!==undefined&&(!body||typeof body!=='object'||Array.isArray(body))))throw new Error('unavailable');
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
   try{
     const response=await fetchImpl(api+'/api/waitlist/'+operation,{
@@ -33,7 +36,8 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  const byId=id=>doc.getElementById(id);
  const root=byId('dmo-waitlist'),form=byId('waitlist-form'),action=byId('waitlist-confirm'),status=byId('waitlist-status'),deletion=byId('waitlist-delete-form'),deletePanel=byId('waitlist-delete-panel');
  if(!root||!form||!action||!status||!deletion||!deletePanel)return;
- const api=resolveApi(win.location.origin);
+ // Require both an explicit preview release and its isolated origin.
+ const api=root.dataset.release==='preview'?resolveApi(win.location.origin):null;
  let link=readLink(win.location.hash),available=false,actions=false,publicActions=false,busy=false,phase='closed';
  // The fragment never becomes an API query parameter. No POST on page load.
  if(win.location.hash.startsWith('#waitlist-')||win.location.hash.startsWith('#confirm='))win.history.replaceState(null,'',win.location.pathname+win.location.search);
