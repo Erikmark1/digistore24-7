@@ -6,7 +6,7 @@ const origin='https://deploy-preview-11--digistore24-7.netlify.app';
 const api='https://digital-marketing-os-test.onrender.com';
 const html=fs.readFileSync(path.join(__dirname,'../digital-marketing-os.html'),'utf8');
 const js=fs.readFileSync(path.join(__dirname,'../dmo-waitlist.mjs'),'utf8');
-const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:3500,consent_version:'prelaunch-2026-12-24-v1'};
+const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1'};
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
@@ -28,6 +28,8 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
   for(const lang of ['en','et']){
     await page.locator('[data-lang="'+lang+'"]').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    assert.match(await page.locator('[data-i="a1"]').innerText(),lang==='et'?/5\. jaanuar 2027/:/5 January 2027/);
+    assert.match(await page.locator('[data-i="standardPrice"]').innerText(),lang==='et'?/5\. veebruarist 2027: 19,99 €/:/5 February 2027: €19\.99/);
     const dimensions=await page.evaluate(()=>{const w=document.documentElement.clientWidth,scroll=document.documentElement.scrollWidth;return {w,scroll,overflow:scroll>w+1?[...document.querySelectorAll('body *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>w+1;}).slice(0,12).map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'svg',right:Math.round(el.getBoundingClientRect().right)})):[]};});
     assert.ok(dimensions.scroll<=dimensions.w+1,'horizontal overflow '+width+' '+lang+' '+JSON.stringify(dimensions));
     assert.ok(await page.locator('#world').isVisible());

@@ -9,7 +9,9 @@ const html=readFileSync(new URL('../digital-marketing-os.html',import.meta.url),
 
 test('existing public page preserves prices, map, canonical and language controls',()=>{
  assert.match(html,/9,99 €/);assert.match(html,/€9\.99/);assert.match(html,/19,99 €/);assert.match(html,/€19\.99\/month/);
- assert.match(html,/5\. veebruar 2027/);assert.match(html,/5 February 2027/);
+ assert.match(html,/Avamise sihtkuupäev on 5\. jaanuar 2027/);assert.match(html,/target launch date is 5 January 2027/);
+ assert.match(html,/alates 5\. veebruarist 2027: 19,99 €/);assert.match(html,/from 5 February 2027: €19\.99/);
+ assert.match(html,/5\. jaanuarist kuni 4\. veebruarini registreerunud/);assert.match(html,/register from 5 January through 4 February/);
  assert.match(html,/id="world"/);assert.match(html,/data-lang="et"/);assert.match(html,/data-lang="en"/);
  assert.match(html,/href="https:\/\/digistore247\.shop\/digital-marketing-os\.html"/);
  assert.match(html,/id="waitlist-form" method="post" hidden/);
