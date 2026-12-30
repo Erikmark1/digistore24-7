@@ -123,3 +123,14 @@ test('QA status exposes only explicit token action, never signup or deletion req
  await q.nodes['waitlist-confirm'].click();assert.equal(requests[1][0],api+'/api/waitlist/confirm');
  assert.equal(q.nodes['waitlist-delete-panel'].hidden,true);
 });
+
+test('standard pricing closes signup even with a stale open status and keeps privacy actions',async()=>{
+ const p=page();
+ await initialize(p.doc,p.win,async()=>response(ready));
+ assert.equal(p.nodes['waitlist-form'].hidden,false);
+ p.doc.documentElement.dataset={offerPhase:'standard'};
+ p.listeners['dmo-offer-change']();
+ assert.equal(p.nodes['waitlist-form'].hidden,true);
+ assert.equal(p.nodes['waitlist-delete-panel'].hidden,false);
+ assert.match(p.nodes['waitlist-status'].textContent,/suletud/);
+});

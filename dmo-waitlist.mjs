@@ -42,7 +42,12 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  // The fragment never becomes an API query parameter. No POST on page load.
  if(win.location.hash.startsWith('#waitlist-')||win.location.hash.startsWith('#confirm='))win.history.replaceState(null,'',win.location.pathname+win.location.search);
  const lang=()=>doc.documentElement.lang==='en'?'en':'et';
+ const offerEnded=()=>doc.documentElement.dataset?.offerPhase==='standard';
  function render(){
+  if(offerEnded()){
+   available=false;
+   if(phase==='ready')phase='closed';
+  }
   const m=copy[lang()];
   status.textContent=m[phase];
   const note=byId('waitlist-test-note');note.hidden=api!==TEST_API;note.textContent=lang()==='et'?'Testversioon. Ära sisesta pärisandmeid.':'Test preview. Do not enter real personal data.';
@@ -56,6 +61,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
   action.disabled=action.hidden||busy;
   if(available){doc.querySelector('[data-i="launchNote"]').textContent=m.heroOpen;doc.querySelector('[data-i="a1"]').textContent=m.faqOpen;}
  }
+ doc.addEventListener('dmo-offer-change',render);
  doc.addEventListener('dmo-language-change',render);render();
  if(!api)return;
  try{const result=await requestWaitlist(api,'status',undefined,fetchImpl);
@@ -64,7 +70,7 @@ export async function initialize(doc,win,fetchImpl=globalThis.fetch){
  phase=link&&actions?link.action:available?'ready':'closed';render();
  form.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!available||busy||link||!form.reportValidity())return;
+  if(offerEnded()||!available||busy||link||!form.reportValidity())return;
   const field=name=>form.elements.namedItem(name);
   const body={name:field('name').value.trim(),email:field('email').value.trim(),language:lang(),privacy_consent:field('privacy_consent').checked,launch_notifications:field('launch_notifications').checked};
   if(!body.name||!body.email||body.privacy_consent!==true)return;

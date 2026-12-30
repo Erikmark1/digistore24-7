@@ -12,6 +12,7 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
  try{
  for(const width of [320,375,600,768,1280]){
   const page=await browser.newPage({viewport:{width,height:900}});
+  await page.clock.install({time:new Date('2027-02-04T21:59:30Z')});
   const calls=[];
   await page.route('**/*',async r=>{
     const u=new URL(r.request().url());
@@ -35,6 +36,16 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
     assert.ok(await page.locator('#world').isVisible());
     await page.locator('[data-country="FI"]').click();
     assert.match(await page.locator('#mapLabel').innerText(),/Soome|Finland/);
+  }
+  assert.equal(await page.locator('#amount').innerText(),'9,99 €');
+  await page.clock.fastForward(31000);
+  assert.equal(await page.locator('#amount').innerText(),'19,99 €');
+  for(const lang of ['en','et']){
+    await page.locator('[data-lang="'+lang+'"]').click();
+    assert.equal(await page.locator('#amount').innerText(),lang==='et'?'19,99 €':'€19.99');
+    assert.match(await page.locator('[data-i="billingNote"]').innerText(),/9,99 €|€9\.99/);
+    assert.equal(await page.locator('#waitlist-form').isVisible(),false);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   assert.ok(calls.includes('GET /api/waitlist/status'));
   assert.equal(calls.filter(x=>x.startsWith('POST')).length,0);
