@@ -6,7 +6,7 @@ const origin='https://deploy-preview-11--digistore24-7.netlify.app';
 const api='https://digital-marketing-os-test.onrender.com';
 const html=fs.readFileSync(path.join(__dirname,'../digital-marketing-os.html'),'utf8');
 const js=fs.readFileSync(path.join(__dirname,'../dmo-waitlist.mjs'),'utf8');
-const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1'};
+const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1',cutoff:'2027-02-04T22:00:00+00:00'};
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
@@ -26,6 +26,7 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
   await page.waitForFunction(()=>document.querySelector('#waitlist-status')?.textContent.includes('suletud'));
   assert.equal(await page.locator('#waitlist-form').isVisible(),false);
   assert.equal(await page.locator('#waitlist-delete-panel').isVisible(),false);
+  assert.equal(await page.locator('#waitlist-email-fallback').isVisible(),false);
   for(const lang of ['en','et']){
     await page.locator('[data-lang="'+lang+'"]').click();
     assert.equal(await page.locator('html').getAttribute('lang'),lang);

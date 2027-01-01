@@ -32,9 +32,10 @@ test('request does not transmit credentials or follow redirects',async()=>{
  }),{accepted:true});
 });
 function page({host=origin,hash='',language='et',release='preview'}={}){
- const nodes=Object.fromEntries(['dmo-waitlist','waitlist-form','waitlist-confirm','waitlist-status','waitlist-test-note','waitlist-email-label','waitlist-consent-label','waitlist-privacy','waitlist-submit','waitlist-name-label','waitlist-notifications-label','waitlist-delete-form','waitlist-delete-panel','waitlist-delete-title','waitlist-delete-help','waitlist-delete-email-label','waitlist-delete-submit'].map(id=>[id,{hidden:true,disabled:true,textContent:'',addEventListener(key,fn){this[key]=fn;}}]));
+ const nodes=Object.fromEntries(['dmo-waitlist','waitlist-email-fallback','waitlist-form','waitlist-confirm','waitlist-status','waitlist-test-note','waitlist-email-label','waitlist-consent-label','waitlist-privacy','waitlist-submit','waitlist-name-label','waitlist-notifications-label','waitlist-delete-form','waitlist-delete-panel','waitlist-delete-title','waitlist-delete-help','waitlist-delete-email-label','waitlist-delete-submit'].map(id=>[id,{hidden:true,disabled:true,textContent:'',addEventListener(key,fn){this[key]=fn;}}]));
  const fields={name:{value:'QA'},email:{value:'synthetic@example.test'},privacy_consent:{checked:true},launch_notifications:{checked:false}};
  nodes['dmo-waitlist'].dataset={release};
+ nodes['waitlist-email-fallback'].hidden=false;
  Object.assign(nodes['waitlist-form'],{elements:Object.assign(Object.values(fields),{namedItem:key=>fields[key]}),reportValidity:()=>true,reset(){fields.email.value='';}});
  Object.assign(nodes['waitlist-delete-form'],{elements:Object.assign([fields.email],{namedItem:key=>fields[key]}),reportValidity:()=>true,reset(){fields.email.value='';}});
  const listeners={},content={};
@@ -42,7 +43,7 @@ function page({host=origin,hash='',language='et',release='preview'}={}){
  const win={location:{origin:host,hash,pathname:'/digital-marketing-os.html',search:'?lang='+language},history:{replaceState(){win.location.hash='';}}};
  return {nodes,doc,win,listeners,content};
 }
-const ready={enabled:true,actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1'};
+const ready={enabled:true,actions_enabled:true,page_path:'/digital-marketing-os.html',currency:'EUR',early_price_cents:999,standard_price_cents:1999,consent_version:'prelaunch-2026-12-24-v1',cutoff:'2027-02-04T22:00:00+00:00'};
 const response=data=>({ok:true,json:async()=>data});
 test('production preview code never calls backend; form remains hidden',async()=>{
  const p=page({host:'https://digistore247.shop'});await initialize(p.doc,p.win,()=>assert.fail('network call'));assert.equal(p.nodes['waitlist-form'].hidden,true);
@@ -133,4 +134,17 @@ test('standard pricing closes signup even with a stale open status and keeps pri
  assert.equal(p.nodes['waitlist-form'].hidden,true);
  assert.equal(p.nodes['waitlist-delete-panel'].hidden,false);
  assert.match(p.nodes['waitlist-status'].textContent,/suletud/);
+});
+
+test('approved cutoff is required for new joins but existing token actions remain available',async()=>{
+ for(const cutoff of [undefined,'2027-01-25T00:00:00Z','2027-02-04T22:00:01Z']){
+  const p=page();await initialize(p.doc,p.win,async()=>response({...ready,cutoff}));
+  assert.equal(p.nodes['waitlist-form'].hidden,true);assert.equal(p.nodes['waitlist-delete-panel'].hidden,false);
+ }
+ const p=page();await initialize(p.doc,p.win,async()=>response({...ready,cutoff:'2027-02-04T22:00:00Z'}));assert.equal(p.nodes['waitlist-form'].hidden,false);
+});
+test('public email fallback remains visible with no API and isolated preview hides it',async()=>{
+ const p=page({host:'https://digistore247.shop'});await initialize(p.doc,p.win,()=>assert.fail('network call'));assert.equal(p.nodes['dmo-waitlist'].hidden,true);assert.equal(p.nodes['waitlist-email-fallback'].hidden,false);
+ const q=page();await initialize(q.doc,q.win,async()=>response({...ready,enabled:false}));assert.equal(q.nodes['dmo-waitlist'].hidden,false);assert.equal(q.nodes['waitlist-email-fallback'].hidden,true);
+ assert.match(html,/data-i="priceCta">Liitu kohe</);assert.match(html,/data-i="launchCta">Liitu kohe</);assert.match(html,/id="waitlist-submit"[^>]*>Liitu kohe</);
 });
