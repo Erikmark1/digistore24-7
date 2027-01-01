@@ -73,5 +73,29 @@ const status={enabled:false,actions_enabled:false,qa_actions_enabled:true,page_p
  assert.equal(calls.filter(x=>x.startsWith('POST')).length,1);
  assert.equal(await page.locator('#waitlist-form').isVisible(),false);
  console.log('PASS synthetic mobile confirmation, explicit click only');
+ await page.close();
+ // The public domain must keep the actual email CTA, never contact the test API, and fit narrow mobile screens.
+ const pub=await browser.newPage({viewport:{width:320,height:812}});
+ const publicOrigin='https://digistore247.shop',publicCalls=[];
+ await pub.route('**/*',async r=>{
+  const u=new URL(r.request().url());
+  if(u.origin===publicOrigin&&u.pathname==='/digital-marketing-os.html')return r.fulfill({contentType:'text/html',body:html});
+  if(u.origin===publicOrigin&&u.pathname==='/dmo-waitlist.mjs')return r.fulfill({contentType:'text/javascript',body:js});
+  if(u.origin===api)publicCalls.push(r.request().method()+' '+u.pathname);
+  return r.abort();
+ });
+ await pub.goto(publicOrigin+'/digital-marketing-os.html');
+ await pub.waitForLoadState('networkidle');
+ assert.equal(await pub.locator('#dmo-waitlist').isVisible(),false);
+ assert.equal(await pub.locator('#waitlist-email-fallback').isVisible(),true);
+ for(const lang of ['en','et']){
+  await pub.locator('[data-lang="'+lang+'"]').click();
+  assert.equal(await pub.locator('[data-i="launchCta"]').innerText(),lang==='en'?'Join now':'Liitu kohe');
+  assert.match(await pub.locator('[data-i="launchCta"]').getAttribute('href'),/^mailto:digitalstartlabanna@gmail\.com\?subject=/);
+  assert.ok(await pub.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'public mobile overflow '+lang);
+ }
+ assert.deepEqual(publicCalls,[]);
+ console.log('PASS public 320 px bilingual email CTA, zero test API calls');
+ await pub.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
